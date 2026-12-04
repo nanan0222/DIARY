@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#FAFAFA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="나의 일기장" />
+  <link id="pwa-manifest-link" rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233B5B7C'/%3E%3Cpath d='M54 52c15 0 30 5 42 13 12-8 27-13 42-13v86c-15 0-30 5-42 13-12-8-27-13-42-13V52z' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='96' y1='65' x2='96' y2='151' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>나의 일기장</title>
+  <style>
+    :root {
+      /* 동적 테마 변수 (기본: 딥 슬레이트 블루) */
+      --accent: #3B5B7C;
+      --accent-soft: rgba(59, 91, 124, 0.10);
+      --accent-tint: rgba(59, 91, 124, 0.055);
+      --accent-mid: rgba(59, 91, 124, 0.26);
+      --accent-shadow: rgba(59, 91, 124, 0.30);
+      --accent-text: #3B5B7C;
+      --accent-on: #FFFFFF;
+
+      --bg: #FAFAFA;
+      --bg-outer: #EFEFEA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F2EE;
+      --border: #E7E6E0;
+      --border-warm: #E2DFD7;
+      --text: #1B1F23;
+      --text-muted: #5C646D;
+      --text-subtle: #8C959F;
+
+      --danger: #C2362B;
+      --danger-soft: rgba(194, 54, 43, 0.10);
+
+      /* 5단계 동적 히트맵 */
+      --heat-0: #EAEAE5;
+      --heat-1: rgba(59, 91, 124, 0.22);
+      --heat-2: rgba(59, 91, 124, 0.45);
+      --heat-3: rgba(59, 91, 124, 0.72);
+      --heat-4: #3B5B7C;
+
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 10px rgba(20, 24, 28, 0.04), 0 1px 2px rgba(20, 24, 28, 0.03);
+      --shadow-modal: 0 18px 44px rgba(15, 20, 28, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 모바일 앱 프레임 + 상단 3px 포인트 라인 */
+    #app-frame {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-top: 3px solid var(--accent);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 18px 0; }
+      #app-frame {
+        height: min(880px, 94dvh);
+        border-radius: 22px;
+        border: 1px solid var(--border-warm);
+        border-top: 3px solid var(--accent);
+        box-shadow: 0 24px 60px rgba(15, 20, 28, 0.10);
+      }
+    }
+
+    /* 유틸 */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { display: flex; flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .w-full { width: 100%; }
+    .text-center { text-align: center; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* 상단 헤더 (설명 문구 없이 깔끔하게) */
+    .app-header {
+      flex-shrink: 0;
+      padding: 15px 20px 13px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .app-header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--surface-subtle); color: var(--text); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    /* 메인 스크롤 영역 */
+    #main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 98px;
+      scrollbar-width: none;
+    }
+    #main-content::-webkit-scrollbar { display: none; }
+
+    /* 하단 네비게이션 (포인트 도트 + 촉감 있는 플로팅 FAB) */
+    .bottom-nav {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px max(10px, env(safe-area-inset-bottom, 10px));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      z-index: 20;
+    }
+    .nav-btn {
+      position: relative;
+      background: none;
+      border: none;
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-subtle);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .nav-btn.active { color: var(--accent-text); }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      width: 14px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    .write-fab {
+      width: 46px;
+      height: 46px;
+      margin: -14px auto 0;
+      border-radius: 15px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-on);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px var(--accent-shadow);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .write-fab:hover { transform: translateY(-1px); }
+    .write-fab:active { transform: scale(0.93); }
+
+    /* 카드 & 폼 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 17px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+    .section-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; line-height: 1.75; }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-md);
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: opacity 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-on); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-text); }
+    .btn-neutral { background: var(--surface-subtle); color: var(--text); border-color: var(--border); }
+    .btn-outline { background: transparent; color: var(--accent-text); border-color: var(--accent-mid); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: var(--radius-sm); }
+
+    /* 필터 칩 */
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      margin-bottom: 14px;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-warm);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-on);
+      border-color: var(--accent);
+    }
+
+    /* 기분 컬러 도트 */
+    .mood-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2.5px rgba(0, 0, 0, 0.06);
+    }
+    .mood-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .act-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    /* 과거의 오늘 (북마크 포인트 카드) */
+    .otd-card {
+      position: relative;
+      background: linear-gradient(135deg, var(--accent-tint) 0%, var(--surface) 65%);
+      border: 1px solid var(--accent-mid);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .otd-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0 0;
+      margin-top: 9px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .year-badge {
+      flex-shrink: 0;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-on);
+      letter-spacing: -0.01em;
+    }
+
+    /* 에디토리얼 일기 카드 + 날짜 스탬프 */
+    .entry-card {
+      background: var(--surface);
+      border: 1px solid var(--border-warm);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+    .entry-card:hover { border-color: var(--accent-mid); }
+    .entry-card:active { transform: scale(0.988); }
+
+    .date-stamp {
+      width: 50px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-mid);
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+    }
+    .date-stamp .day-num {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--accent-text);
+    }
+    .date-stamp .mon-wd {
+      margin-top: 3px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .entry-snippet {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 5px 0 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .thumb-strip {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .thumb-strip img {
+      width: 56px;
+      height: 56px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    /* 캘린더 */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-weekday { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-subtle); padding-bottom: 8px; }
+    .cal-cell {
+      height: 44px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .cal-cell:hover { background: var(--surface-subtle); }
+    .cal-cell.today { border-color: var(--accent-mid); color: var(--accent-text); font-weight: 800; }
+    .cal-cell.selected { background: var(--accent); color: var(--accent-on); font-weight: 800; }
+    .cal-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* 그리드 & 피커 */
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+    .pick-btn {
+      border: 1px solid var(--border-warm);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text-muted);
+      transition: all 0.12s ease;
+    }
+    .pick-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    /* 12주 습관 히트맵 */
+    .heatmap-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+    .heat-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--heat-0);
+    }
+    .heat-1 { background: var(--heat-1); }
+    .heat-2 { background: var(--heat-2); }
+    .heat-3 { background: var(--heat-3); }
+    .heat-4 { background: var(--heat-4); }
+
+    /* 활동 바 차트 */
+    .bar-track {
+      height: 7px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    /* 테마 프리셋 */
+    .theme-preset-btn {
+      border: 1px solid var(--border-warm);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      transition: border-color 0.15s ease;
+    }
+    .theme-preset-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1.5px var(--accent);
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    /* 모달 & 오버레이 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 28px 24px;
+    }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      background: rgba(15, 20, 28, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 520px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-height: 92%;
+      height: 92%;
+      background: var(--bg);
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--border-warm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+    }
+    .modal-sheet.compact {
+      height: auto;
+      max-height: 82%;
+    }
+    @media (min-width: 520px) {
+      .modal-sheet { border-radius: 18px; }
+    }
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .dialog-box {
+      width: calc(100% - 40px);
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-modal);
+      align-self: center;
+    }
+
+    /* 라이트박스 */
+    .lightbox {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 12, 16, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox img { max-width: 100%; max-height: 86%; border-radius: 10px; object-fit: contain; }
+
+    /* 미니멀 PIN 잠금 화면 (설명 문구 없음) */
+    .pin-dots { display: flex; gap: 16px; margin: 28px 0 36px; }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.8px solid var(--text-subtle);
+      transition: all 0.14s ease;
+    }
+    .pin-dot.filled {
+      background: var(--accent);
+      border-color: var(--accent);
+      transform: scale(1.1);
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 252px;
+    }
+    .pin-key {
+      height: 58px;
+      border-radius: 14px;
+      border: 1px solid var(--border-warm);
+      background: var(--surface);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+    .pin-key:active { transform: scale(0.95); background: var(--surface-subtle); }
+
+    /* 토스트 */
+    #toast {
+      position: absolute;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      background: var(--text);
+      color: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 70;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%, 75% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+    }
+    .shake { animation: shake 0.28s ease-in-out; }
+
+    /* PDF 책자 인쇄 전용 */
+    #print-area { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; display: block !important; padding: 0 !important; }
+      #app-frame { display: none !important; }
+      #print-area {
+        display: block !important;
+        width: 100%;
+        color: #1B1F23;
+        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      }
+      .print-entry { page-break-inside: avoid; border-bottom: 1px solid #E5E7EB; padding: 18px 0; }
+      .print-entry:last-child { border-bottom: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app-frame">
+
+    <!-- 1) 상단 헤더 (서브타이틀/설명 문구 없음) -->
+    <header class="app-header">
+      <div class="header-brand">
+        <span class="brand-dot"></span>
+        <h1 id="header-title">나의 일기장</h1>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="header-search-btn" class="icon-btn" onclick="toggleHomeSearch()" title="검색" aria-label="검색">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="openThemeModal()" title="색깔톤 설정" aria-label="색깔톤 설정">
+          <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2) 메인 콘텐츠 -->
+    <main id="main-content"></main>
+
+    <!-- 3) 하단 네비게이션 -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>홈</span>
+      </button>
+
+      <button class="nav-btn" data-tab="calendar" onclick="switchTab('calendar')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>캘린더</span>
+      </button>
+
+      <button class="write-fab" onclick="openWriteModal()" aria-label="새 일기 작성">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
+
+      <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>통계</span>
+      </button>
+
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>설정</span>
+      </button>
+    </nav>
+
+    <!-- 4) 빠른 색깔톤 설정 모달 -->
+    <div id="theme-modal" class="modal-backdrop hidden" onclick="closeThemeModal()">
+      <div class="modal-sheet compact" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <strong style="font-size:14px;">색깔톤 설정</strong>
+          <button class="icon-btn" onclick="closeThemeModal()" aria-label="닫기">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="theme-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 5) 글쓰기 / 수정 모달 -->
+    <div id="write-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <strong id="write-modal-title" style="font-size:14px;">오늘의 기록</strong>
+          <button class="icon-btn" onclick="closeWriteModal()" aria-label="닫기">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="write-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 6) 상세 보기 모달 -->
+    <div id="detail-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <strong id="detail-date-badge" style="font-size:13px; color:var(--text-muted);"></strong>
+          <div class="flex items-center gap-1">
+            <button id="detail-pdf-btn" class="icon-btn" title="PDF 출력">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            </button>
+            <button id="detail-edit-btn" class="icon-btn" title="수정">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+            </button>
+            <button id="detail-delete-btn" class="icon-btn" title="삭제" style="color:var(--danger);">
+              <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+            <button class="icon-btn" onclick="closeDetailModal()" title="닫기">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="detail-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 7) 전체 화면 사진 라이트박스 -->
+    <div id="lightbox-modal" class="lightbox hidden" onclick="closeLightbox()">
+      <button onclick="closeLightbox()" style="position:absolute; top:16px; right:16px; width:36px; height:36px; border-radius:50%; border:none; background:rgba(255,255,255,0.16); color:#FFFFFF; font-size:16px; cursor:pointer;">✕</button>
+      <img id="lightbox-img" src="" alt="원본 사진" onclick="event.stopPropagation()" />
+    </div>
+
+    <!-- 8) 커스텀 확인 다이얼로그 -->
+    <div id="confirm-modal" class="modal-backdrop hidden" style="z-index:55; align-items:center;">
+      <div class="dialog-box">
+        <h3 id="confirm-title" style="margin:0 0 8px; font-size:15px;">확인</h3>
+        <p id="confirm-message" style="margin:0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.55;"></p>
+        <div class="grid-2">
+          <button id="confirm-cancel-btn" class="btn btn-neutral">취소</button>
+          <button id="confirm-ok-btn" class="btn btn-primary">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9) 미니멀 4자리 PIN 잠금 오버레이 (아이콘 + 점 4개 + 키패드만, 설명 문구 없음) -->
+    <div id="pin-overlay" class="overlay hidden" style="z-index:50; align-items:center; justify-content:space-between;">
+      <div style="width:100%; display:flex; justify-content:flex-end; min-height:32px;">
+        <button id="pin-cancel-btn" class="btn btn-neutral btn-sm hidden" onclick="closePinOverlay()">취소</button>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div style="width:54px; height:54px; border-radius:16px; background:var(--accent-soft); border:1px solid var(--accent-mid); color:var(--accent-text); display:flex; align-items:center; justify-content:center;">
+          <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </div>
+        <div id="pin-dots" class="pin-dots">
+          <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        </div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-key" onclick="handlePinKey('1')">1</button>
+        <button class="pin-key" onclick="handlePinKey('2')">2</button>
+        <button class="pin-key" onclick="handlePinKey('3')">3</button>
+        <button class="pin-key" onclick="handlePinKey('4')">4</button>
+        <button class="pin-key" onclick="handlePinKey('5')">5</button>
+        <button class="pin-key" onclick="handlePinKey('6')">6</button>
+        <button class="pin-key" onclick="handlePinKey('7')">7</button>
+        <button class="pin-key" onclick="handlePinKey('8')">8</button>
+        <button class="pin-key" onclick="handlePinKey('9')">9</button>
+        <div></div>
+        <button class="pin-key" onclick="handlePinKey('0')">0</button>
+        <button class="pin-key" onclick="handlePinBackspace()" style="background:var(--surface-subtle);">⌫</button>
+      </div>
+    </div>
+
+    <!-- 토스트 -->
+    <div id="toast">저장되었습니다</div>
+
+    <!-- 숨겨진 JSON 복원 입력 -->
+    <input type="file" id="json-import-input" accept=".json,application/json" class="hidden" onchange="handleJsonImport(event)" />
+  </div>
+
+  <!-- PDF 인쇄 전용 -->
+  <div id="print-area"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 유틸리티
+    // =========================================================================
+    const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const WEEKDAYS_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const MONTHS_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+    function getTodayStr(dayOffset = 0, yearOffset = 0) {
+      const d = new Date();
+      if (yearOffset) d.setFullYear(d.getFullYear() + yearOffset);
+      if (dayOffset) d.setDate(d.getDate() + dayOffset);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getCurrentTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, day] = (dateStr || getTodayStr()).split('-').map(Number);
+      const d = new Date(y, (m || 1) - 1, day || 1);
+      const wdIdx = d.getDay();
+      return {
+        year: y,
+        month: m,
+        day,
+        dayPad: String(day).padStart(2, '0'),
+        monEn: MONTHS_EN[(m || 1) - 1] || 'DEC',
+        wdEn: WEEKDAYS_EN[wdIdx] || 'FRI',
+        weekday: WEEKDAYS[wdIdx] || '',
+        full: `${y}년 ${m}월 ${day}일 (${WEEKDAYS[wdIdx] || ''})`,
+      };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes <= 0) return '0 KB';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#3B5B7C').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const n = parseInt(full, 16);
+      if (isNaN(n)) return { r: 59, g: 91, b: 124 };
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+
+    function getContrastText(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? '#141619' : '#FFFFFF';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function showConfirm({ title, message, okText = '확인', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      okBtn.textContent = okText;
+      const close = () => modal.classList.add('hidden');
+      cancelBtn.onclick = close;
+      okBtn.onclick = () => { close(); if (onConfirm) onConfirm(); };
+      modal.classList.remove('hidden');
+    }
+
+    function createSamplePhoto(title, subtitle, bg1, bg2, symbol) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 640; c.height = 400;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 640, 400);
+        g.addColorStop(0, bg1); g.addColorStop(1, bg2);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 640, 400);
+        ctx.fillStyle = 'rgba(255,255,255,0.11)';
+        ctx.beginPath(); ctx.arc(520, 95, 115, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '56px sans-serif';
+        ctx.fillText(symbol, 44, 112);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText(title, 44, 294);
+        ctx.fillStyle = 'rgba(255,255,255,0.82)';
+        ctx.font = '18px sans-serif';
+        ctx.fillText(subtitle, 44, 332);
+        return c.toDataURL('image/jpeg', 0.8);
+      } catch (e) { return ''; }
+    }
+
+    // =========================================================================
+    // 2. 커스텀 색깔톤 시스템 (6 프리셋 + 3 배경 톤 + 자유 피커)
+    // =========================================================================
+    const BG_TONES = {
+      light: {
+        label: '퓨어 화이트',
+        bg: '#FAFAFA', bgOuter: '#EFEFEA', surface: '#FFFFFF', surfaceSubtle: '#F2F2EE',
+        border: '#E7E6E0', borderWarm: '#E2DFD7', text: '#1B1F23', textMuted: '#5C646D', textSubtle: '#8C959F', heat0: '#EAEAE5',
+      },
+      warm: {
+        label: '웜 페이퍼',
+        bg: '#F6F3EC', bgOuter: '#EAE4D8', surface: '#FFFDF9', surfaceSubtle: '#EFEAE0',
+        border: '#E5DEC9', borderWarm: '#DFD7C4', text: '#26211D', textMuted: '#6B6055', textSubtle: '#998E82', heat0: '#EAE4D8',
+      },
+      dark: {
+        label: '다크 모드',
+        bg: '#141619', bgOuter: '#0D0F12', surface: '#1D2026', surfaceSubtle: '#262A32',
+        border: '#2D323C', borderWarm: '#313742', text: '#ECEEF1', textMuted: '#9BA2AC', textSubtle: '#6E7681', heat0: '#262A32',
+      },
+    };
+
+    const THEME_PRESETS = [
+      { id: 'slate',      name: '딥 슬레이트 블루', accent: '#3B5B7C', bgTone: 'light' },
+      { id: 'terracotta', name: '테라코타 앰버',    accent: '#B85D3B', bgTone: 'warm'  },
+      { id: 'sage',       name: '포레스트 세이지',  accent: '#3D6B59', bgTone: 'light' },
+      { id: 'plum',       name: '플럼 버건디',      accent: '#7A3E54', bgTone: 'warm'  },
+      { id: 'indigo',     name: '미드나잇 인디고',  accent: '#3D4A8A', bgTone: 'light' },
+      { id: 'charcoal',   name: '차콜 잉크',        accent: '#2F3437', bgTone: 'light' },
+    ];
+
+    function applyTheme(themeObj, persist = false) {
+      const t = {
+        presetId: themeObj.presetId || 'custom',
+        accent: themeObj.accent || '#3B5B7C',
+        bgTone: BG_TONES[themeObj.bgTone] ? themeObj.bgTone : 'light',
+      };
+      state.theme = t;
+      const bg = BG_TONES[t.bgTone];
+      const { r, g, b } = hexToRgb(t.accent);
+      const isDark = t.bgTone === 'dark';
+      const root = document.documentElement.style;
+
+      root.setProperty('--accent', t.accent);
+      root.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.20 : 0.10})`);
+      root.setProperty('--accent-tint', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.11 : 0.055})`);
+      root.setProperty('--accent-mid', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.40 : 0.26})`);
+      root.setProperty('--accent-shadow', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.45 : 0.30})`);
+      root.setProperty('--accent-text', isDark ? `rgba(${Math.min(255, r + 65)}, ${Math.min(255, g + 65)}, ${Math.min(255, b + 65)}, 1)` : t.accent);
+      root.setProperty('--accent-on', getContrastText(t.accent));
+
+      root.setProperty('--bg', bg.bg);
+      root.setProperty('--bg-outer', bg.bgOuter);
+      root.setProperty('--surface', bg.surface);
+      root.setProperty('--surface-subtle', bg.surfaceSubtle);
+      root.setProperty('--border', bg.border);
+      root.setProperty('--border-warm', bg.borderWarm);
+      root.setProperty('--text', bg.text);
+      root.setProperty('--text-muted', bg.textMuted);
+      root.setProperty('--text-subtle', bg.textSubtle);
+
+      root.setProperty('--heat-0', bg.heat0);
+      root.setProperty('--heat-1', `rgba(${r}, ${g}, ${b}, 0.24)`);
+      root.setProperty('--heat-2', `rgba(${r}, ${g}, ${b}, 0.48)`);
+      root.setProperty('--heat-3', `rgba(${r}, ${g}, ${b}, 0.74)`);
+      root.setProperty('--heat-4', t.accent);
+
+      const metaColor = document.getElementById('meta-theme-color');
+      if (metaColor) metaColor.setAttribute('content', bg.bg);
+
+      if (persist) {
+        db.put('meta', { key: 'theme', value: t }).catch(() => {});
+        try { localStorage.setItem('MyLocalDiary_Theme_v2', JSON.stringify(t)); } catch (e) {}
+      }
+    }
+
+    function selectThemePreset(presetId) {
+      const p = THEME_PRESETS.find(x => x.id === presetId);
+      if (!p) return;
+      applyTheme({ presetId: p.id, accent: p.accent, bgTone: p.bgTone }, true);
+      refreshThemeControls();
+      if (state.currentTab === 'stats') switchTab('stats');
+      showToast(`'${p.name}' 테마 적용`);
+    }
+
+    function selectBgTone(toneId) {
+      if (!BG_TONES[toneId]) return;
+      applyTheme({ presetId: 'custom', accent: state.theme.accent, bgTone: toneId }, true);
+      refreshThemeControls();
+    }
+
+    function onCustomAccentInput(hex) {
+      applyTheme({ presetId: 'custom', accent: hex, bgTone: state.theme.bgTone }, true);
+      document.querySelectorAll('.custom-hex-label').forEach(el => { el.textContent = hex.toUpperCase(); });
+      document.querySelectorAll('.custom-color-input').forEach(el => { if (el.value.toLowerCase() !== hex.toLowerCase()) el.value = hex; });
+      if (state.currentTab === 'stats') switchTab('stats');
+    }
+
+    function buildThemeControlHtml() {
+      const t = state.theme;
+      return `
+        <div style="margin-bottom:14px;">
+          <span class="section-label">컬러 프리셋</span>
+          <div class="grid-2">
+            ${THEME_PRESETS.map(p => `
+              <button type="button" class="theme-preset-btn ${t.presetId === p.id ? 'active' : ''}" onclick="selectThemePreset('${p.id}')">
+                <span class="swatch-dot" style="background:${p.accent};"></span>
+                <span class="truncate" style="font-size:12px; font-weight:700;">${p.name}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <span class="section-label">배경 톤</span>
+          <div class="grid-3">
+            ${Object.entries(BG_TONES).map(([k, v]) => `
+              <button type="button" class="btn btn-sm ${t.bgTone === k ? 'btn-primary' : 'btn-neutral'}" onclick="selectBgTone('${k}')">
+                ${v.label}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <span class="section-label">직접 선택</span>
+          <div class="flex items-center justify-between" style="background:var(--bg); border:1px solid var(--border-warm); border-radius:var(--radius-md); padding:8px 12px;">
+            <div class="flex items-center gap-2">
+              <input type="color" class="custom-color-input" value="${t.accent}" oninput="onCustomAccentInput(this.value)" style="width:32px; height:28px; border:none; background:none; padding:0; cursor:pointer;" />
+              <span style="font-size:12px; color:var(--text-muted);">포인트 컬러</span>
+            </div>
+            <strong class="custom-hex-label" style="font-size:12px; font-family:monospace; color:var(--accent-text);">${t.accent.toUpperCase()}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    function openThemeModal() {
+      document.getElementById('theme-modal-body').innerHTML = buildThemeControlHtml();
+      document.getElementById('theme-modal').classList.remove('hidden');
+    }
+    function closeThemeModal() { document.getElementById('theme-modal').classList.add('hidden'); }
+    function refreshThemeControls() {
+      const m = document.getElementById('theme-modal-body');
+      if (m && !document.getElementById('theme-modal').classList.contains('hidden')) m.innerHTML = buildThemeControlHtml();
+      const s = document.getElementById('settings-theme-box');
+      if (s) s.innerHTML = buildThemeControlHtml();
+    }
+
+    // =========================================================================
+    // 3. IndexedDB 저장소 (localStorage / In-Memory 자동 폴백)
+    // =========================================================================
+    class DiaryDB {
+      constructor() {
+        this.dbName = 'MyLocalDiaryDB';
+        this.version = 2;
+        this.db = null;
+        this.backend = 'In-Memory';
+        this.mem = { entries: {}, reports: {}, meta: {} };
+        this.lsKey = 'MyLocalDiary_Store_v2';
+      }
+
+      async init() {
+        try {
+          if (typeof indexedDB !== 'undefined') {
+            this.db = await new Promise((resolve, reject) => {
+              const timer = setTimeout(() => reject(new Error('timeout')), 1400);
+              const req = indexedDB.open(this.dbName, this.version);
+              req.onupgradeneeded = (e) => {
+                const d = e.target.result;
+                if (!d.objectStoreNames.contains('entries')) {
+                  const s = d.createObjectStore('entries', { keyPath: 'id' });
+                  s.createIndex('date', 'date', { unique: false });
+                }
+                if (!d.objectStoreNames.contains('reports')) {
+                  d.createObjectStore('reports', { keyPath: 'id' });
+                }
+                if (!d.objectStoreNames.contains('meta')) {
+                  d.createObjectStore('meta', { keyPath: 'key' });
+                }
+              };
+              req.onsuccess = (e) => { clearTimeout(timer); resolve(e.target.result); };
+              req.onerror = (e) => { clearTimeout(timer); reject(e.target.error); };
+            });
+            this.backend = 'IndexedDB';
+            return;
+          }
+        } catch (e) { this.db = null; }
+
+        try {
+          localStorage.setItem('__mld_t__', '1');
+          localStorage.removeItem('__mld_t__');
+          const raw = localStorage.getItem(this.lsKey);
+          if (raw) this.mem = JSON.parse(raw);
+          this.backend = 'LocalStorage';
+          return;
+        } catch (e) {}
+
+        this.backend = 'In-Memory';
+      }
+
+      _sync() {
+        if (this.backend === 'LocalStorage') {
+          try { localStorage.setItem(this.lsKey, JSON.stringify(this.mem)); } catch (e) {}
+        }
+      }
+      _keyOf(store, val) { return store === 'meta' ? val.key : val.id; }
+
+      async get(store, key) {
+        if (this.db) {
+          return new Promise((resolve) => {
+            try {
+              const req = this.db.transaction(store, 'readonly').objectStore(store).get(key);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+          });
+        }
+        return (this.mem[store] && this.mem[store][key]) || null;
+      }
+
+      async getAll(store) {
+        if (this.db) {
+          return new Promise((resolve) => {
+            try {
+              const req = this.db.transaction(store, 'readonly').objectStore(store).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            } catch (e) { resolve([]); }
+          });
+        }
+        return Object.values(this.mem[store] || {});
+      }
+
+      async put(store, value) {
+        if (this.db) {
+          return new Promise((resolve, reject) => {
+            try {
+              const req = this.db.transaction(store, 'readwrite').objectStore(store).put(value);
+              req.onsuccess = () => resolve(value);
+              req.onerror = () => reject(req.error);
+            } catch (e) { reject(e); }
+          });
+        }
+        if (!this.mem[store]) this.mem[store] = {};
+        this.mem[store][this._keyOf(store, value)] = value;
+        this._sync();
+        return value;
+      }
+
+      async putMany(store, items) {
+        if (this.db) {
+          return new Promise((resolve, reject) => {
+            try {
+              const tx = this.db.transaction(store, 'readwrite');
+              const s = tx.objectStore(store);
+              items.forEach(item => s.put(item));
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => reject(tx.error);
+            } catch (e) { reject(e); }
+          });
+        }
+        if (!this.mem[store]) this.mem[store] = {};
+        items.forEach(item => { this.mem[store][this._keyOf(store, item)] = item; });
+        this._sync();
+        return true;
+      }
+
+      async delete(store, key) {
+        if (this.db) {
+          return new Promise((resolve) => {
+            try {
+              const req = this.db.transaction(store, 'readwrite').objectStore(store).delete(key);
+              req.onsuccess = () => resolve(true);
+              req.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+          });
+        }
+        if (this.mem[store]) delete this.mem[store][key];
+        this._sync();
+        return true;
+      }
+
+      async clearStore(store) {
+        if (this.db) {
+          return new Promise((resolve) => {
+            try {
+              const req = this.db.transaction(store, 'readwrite').objectStore(store).clear();
+              req.onsuccess = () => resolve(true);
+              req.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+          });
+        }
+        this.mem[store] = {};
+        this._sync();
+        return true;
+      }
+    }
+
+    const db = new DiaryDB();
+
+    // =========================================================================
+    // 4. 마스터 데이터 (조화로운 컬러 도트 기분 + 12개 활동)
+    // =========================================================================
+    const MOODS = {
+      great: { label: '최고', color: '#2E9E6B', score: 5 },
+      good:  { label: '좋음', color: '#4A89DC', score: 4 },
+      okay:  { label: '보통', color: '#D99B26', score: 3 },
+      tired: { label: '피곤', color: '#8A76B8', score: 2 },
+      sad:   { label: '우울', color: '#C85A53', score: 1 },
+    };
+
+    const ACTIVITIES = [
+      { id: 'exercise', label: '운동', emoji: '🏃' },
+      { id: 'reading',  label: '독서', emoji: '📚' },
+      { id: 'work',     label: '업무', emoji: '💼' },
+      { id: 'rest',     label: '휴식', emoji: '🛌' },
+      { id: 'dining',   label: '외식', emoji: '🍽️' },
+      { id: 'cooking',  label: '요리', emoji: '🍳' },
+      { id: 'walk',     label: '산책', emoji: '🚶' },
+      { id: 'travel',   label: '여행', emoji: '✈️' },
+      { id: 'movie',    label: '영화', emoji: '🎬' },
+      { id: 'music',    label: '음악', emoji: '🎧' },
+      { id: 'friend',   label: '친구', emoji: '🤝' },
+      { id: 'study',    label: '공부', emoji: '📝' },
+    ];
+
+    const WEATHERS = [
+      { id: 'sunny',  label: '맑음',      emoji: '☀️' },
+      { id: 'partly', label: '구름 조금', emoji: '⛅' },
+      { id: 'cloudy', label: '흐림',      emoji: '☁️' },
+      { id: 'rain',   label: '비',        emoji: '🌧️' },
+      { id: 'snow',   label: '눈',        emoji: '❄️' },
+      { id: 'wind',   label: '바람',      emoji: '💨' },
+    ];
+
+    const PROMPTS = {
+      morning: [
+        '오늘 하루를 기분 좋게 시작하기 위해 가장 먼저 하고 싶은 일은 무엇인가요?',
+        '지금 내 몸과 마음의 컨디션은 어떤가요? 오늘의 페이스를 정해보세요.',
+        '오늘 가장 기대되는 작은 순간이나 계획이 있다면 무엇인가요?',
+        '오늘 나에게 건네고 싶은 응원의 한 문장을 적어보세요.',
+      ],
+      evening: [
+        '오늘 하루 중 가장 오래 기억하고 싶은 장면은 언제였나요?',
+        '오늘 나를 가장 뿌듯하게 만든 작은 성취는 무엇인가요?',
+        '오늘 조금 아쉽거나 지쳤던 순간이 있다면, 내일은 어떻게 다뤄볼까요?',
+        '잠들기 전, 고마움을 느낀 사람이나 사소한 일을 하나 떠올려 보세요.',
+      ],
+    };
+
+    // =========================================================================
+    // 5. 전역 상태
+    // =========================================================================
+    const state = {
+      theme: { presetId: 'slate', accent: '#3B5B7C', bgTone: 'light' },
+      pinCode: null,
+      entries: [],
+      reports: [],
+      currentTab: 'home',
+      showSearchBar: false,
+      searchQuery: '',
+      moodFilter: 'all',
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: getTodayStr(),
+      statsYear: new Date().getFullYear(),
+      statsMonth: new Date().getMonth(),
+      // 작성 모달
+      editingId: null,
+      draftDate: getTodayStr(),
+      draftTime: getCurrentTimeStr(),
+      draftMood: 'good',
+      draftActivities: [],
+      draftWeather: { id: 'sunny', label: '맑음', emoji: '☀️', temp: '' },
+      draftWeatherLoading: false,
+      draftTitle: '',
+      draftContent: '',
+      draftPhotos: [],
+      promptPeriod: new Date().getHours() < 14 ? 'morning' : 'evening',
+      promptIdx: 0,
+      // AI, PWA, PIN
+      geminiApiKey: '',
+      showApiKey: false,
+      aiFollowupLoading: false,
+      aiReportLoading: false,
+      apiTestLoading: false,
+      deferredInstallPrompt: null,
+      storageUsage: { usage: 0, quota: 0, dbBytes: 0 },
+      pinMode: 'unlock',
+      pinInput: '',
+    };
+
+    // =========================================================================
+    // 6. 최초 실행 시 샘플 데이터 자동 시딩
+    // =========================================================================
+    function createInitialSampleEntries() {
+      const now = Date.now();
+      const pRun = createSamplePhoto('아침 한강 러닝 5km', '맑은 겨울 공기와 따뜻한 커피 한 잔', '#3B5B7C', '#5C7FA3', '🏃');
+      const pCook = createSamplePhoto('퇴근 후 만든 파스타', '나를 위한 조용한 저녁 식사', '#8C5E44', '#B58367', '🍳');
+      const pSnow = createSamplePhoto('2년 전 오늘, 첫눈', '포근했던 겨울 저녁의 기억', '#475569', '#64748B', '❄️');
+
+      const specs = [
+        { d: 0,  t: '07:45', m: 'great', a: ['exercise', 'music', 'reading'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 4 }, title: '아침 러닝 후 마신 따뜻한 아메리카노', content: '일찍 일어나 한강 변을 5km 뛰었다. 찬 공기를 마시며 뛰고 나니 머리가 맑아지고 하루가 길어진 느낌이다.', photos: pRun ? [pRun] : [] },
+        { d: -1, t: '21:15', m: 'good',  a: ['work', 'cooking'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 6 }, title: '밀린 업무를 끝내고 직접 해 먹은 파스타', content: '오후에 집중해서 기획안을 마무리했다. 퇴근 후 직접 만든 알리오 올리오가 생각보다 담백하고 맛있었다.', photos: pCook ? [pCook] : [] },
+        { d: -2, t: '22:30', m: 'tired', a: ['work', 'rest'], w: { id: 'rain', label: '비', emoji: '🌧️', temp: 5 }, title: '회의가 연달아 이어져 체력이 바닥난 날', content: '비도 내리고 회의가 세 개나 겹쳐서 완전히 지쳤다. 무리하지 않고 일찍 쉬기로 했다.', photos: [] },
+        { d: -3, t: '20:10', m: 'okay',  a: ['walk', 'study'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 7 }, title: '점심 산책과 저녁 영어 공부', content: '평온하고 무난한 하루. 저녁에 30분 정도 영어 쉐도잉을 했다.', photos: [] },
+        { d: -4, t: '19:40', m: 'good',  a: ['exercise', 'music'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 8 }, title: '가벼운 스트레칭과 좋아하는 플레이리스트', content: '어깨가 뻐근해서 폼롤러로 20분 풀고 나니 훨씬 개운하다.', photos: [] },
+        { d: -5, t: '18:20', m: 'great', a: ['friend', 'movie', 'dining'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 9 }, title: '오랜만에 친구와 영화 보고 저녁 외식', content: '실컷 웃고 떠들었더니 쌓였던 피로가 조용히 풀렸다.', photos: [] },
+        { d: -6, t: '15:10', m: 'good',  a: ['cooking', 'rest'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 7 }, title: '여유로운 주말 점심과 낮잠', content: '따뜻한 집밥을 해 먹고 오후 내내 푹 쉬었다.', photos: [] },
+        { d: -8, t: '21:50', m: 'sad',   a: ['work', 'music'], w: { id: 'rain', label: '비', emoji: '🌧️', temp: 4 }, title: '생각이 많아져 마음이 무거웠던 저녁', content: '프로젝트 방향성 때문에 고민이 길어졌다. 창밖 빗소리를 들으며 마음을 가라앉혔다.', photos: [] },
+        { d: -10, t: '20:00', m: 'okay', a: ['reading', 'walk'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 6 }, title: '서점 들렀다가 에세이 절반 읽기', content: '조용한 창가 자리에서 집중해서 책을 읽었다.', photos: [] },
+        { d: -11, t: '19:15', m: 'good', a: ['exercise', 'cooking'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 9 }, title: '홈트 30분과 간단한 저녁', content: '몸이 가벼워지는 기분이 좋다.', photos: [] },
+        { d: -13, t: '22:10', m: 'tired', a: ['work', 'study'], w: { id: 'wind', label: '바람', emoji: '💨', temp: 5 }, title: '야근 후 짧은 복습', content: '피곤하지만 하루 10분 루틴은 지켰다.', photos: [] },
+        { d: -15, t: '17:30', m: 'great', a: ['travel', 'friend', 'dining'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 11 }, title: '근교 드라이브와 겨울 바다', content: '잠시 일상을 벗어나 바다를 보고 오니 머리가 맑아졌다.', photos: [] },
+        { d: -17, t: '21:00', m: 'good', a: ['walk', 'reading'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 8 }, title: '저녁 동네 산책', content: '선선한 바람을 맞으며 40분 걸었다.', photos: [] },
+        { d: -19, t: '20:40', m: 'okay', a: ['movie', 'rest'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 7 }, title: '집에서 잔잔한 영화 한 편', content: '아무 생각 없이 쉬고 싶었던 날.', photos: [] },
+      ];
+
+      const list = specs.map((s, idx) => ({
+        id: 'seed-r-' + idx,
+        date: getTodayStr(s.d),
+        time: s.t,
+        mood: s.m,
+        activities: s.a,
+        weather: s.w,
+        title: s.title,
+        content: s.content,
+        photos: s.photos,
+        aiFollowUp: idx === 0 ? {
+          empathy: '추운 아침에도 5km 러닝을 완주하신 실행력이 인상적입니다. 상쾌한 시작이 하루 전체에 좋은 리듬을 만들어 주었네요.',
+          questions: [
+            '러닝 후 마신 커피와 함께 오늘 하루 동안 가장 기억하고 싶은 기분은 무엇인가요?',
+            '이 아침 루틴을 다음 주에도 이어가기 위해 미리 준비해 둘 작은 습관이 있을까요?'
+          ]
+        } : null,
+        reflection: idx === 0 ? '운동화를 현관에 미리 꺼내두면 내일 아침에도 훨씬 가볍게 나갈 수 있을 것 같다.' : '',
+        createdAt: now + s.d * 86400000,
+        updatedAt: now + s.d * 86400000,
+      }));
+
+      // 과거의 오늘 (1년 전, 2년 전 — 2025-12-04, 2024-12-04)
+      list.push({
+        id: 'seed-otd-1y', date: getTodayStr(0, -1), time: '21:00', mood: 'good',
+        activities: ['walk', 'reading'], weather: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 6 },
+        title: '1년 전 오늘, 새 다이어리를 꺼내며',
+        content: '거창한 목표보다 하루 3줄이라도 꾸준히 기록하는 사람이 되고 싶다고 다짐했던 날.',
+        photos: [], aiFollowUp: null, reflection: '',
+        createdAt: now - 365 * 86400000, updatedAt: now - 365 * 86400000,
+      });
+      list.push({
+        id: 'seed-otd-2y', date: getTodayStr(0, -2), time: '20:20', mood: 'great',
+        activities: ['friend', 'cooking'], weather: { id: 'snow', label: '눈', emoji: '❄️', temp: -1 },
+        title: '2년 전 오늘, 첫눈을 보며 나눈 따뜻한 저녁',
+        content: '창밖으로 함박눈이 내리는 날, 친구들을 초대해 따뜻한 전골을 끓여 먹었다. 지금 떠올려도 참 포근한 기억이다.',
+        photos: pSnow ? [pSnow] : [], aiFollowUp: null, reflection: '',
+        createdAt: now - 730 * 86400000, updatedAt: now - 730 * 86400000,
+      });
+
+      return list;
+    }
+
+    async function loadAllData() {
+      state.entries = await db.getAll('entries');
+      state.reports = await db.getAll('reports');
+      state.reports.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function getSortedEntries(list = state.entries) {
+      return [...list].sort((a, b) => {
+        if (b.date !== a.date) return b.date.localeCompare(a.date);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    // =========================================================================
+    // 7. Gemini API + 로컬 회고 폴백
+    // =========================================================================
+    async function callGeminiJson(promptText, systemPrompt, schema, overrideKey = null) {
+      const apiKey = (overrideKey !== null ? overrideKey : (state.geminiApiKey || '')).trim();
+      if (!apiKey) throw new Error('NO_KEY');
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: { responseMimeType: 'application/json', responseSchema: schema },
+        }),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!txt) throw new Error('Empty');
+      return JSON.parse(txt);
+    }
+
+    function buildOfflineFollowUp(entry) {
+      const mood = MOODS[entry.mood] || MOODS.good;
+      const acts = (entry.activities || []).map(id => ACTIVITIES.find(a => a.id === id)?.label).filter(Boolean);
+      const actStr = acts.length ? `${acts.slice(0, 2).join(' · ')} 활동과 함께 ` : '';
+      return {
+        isLocal: true,
+        empathy: `${actStr}'${mood.label}' 기분으로 오늘을 기록해 주셨네요.`,
+        questions: [
+          `오늘 '${mood.label}' 기분을 느끼게 만든 가장 인상적인 순간은 무엇이었나요?`,
+          '내일의 나에게 오늘의 경험에서 꼭 챙겨주고 싶은 작은 팁이 있다면 무엇일까요?',
+        ],
+      };
+    }
+
+    function buildOfflineWeeklyReport(recent) {
+      const actCounts = {};
+      let sum = 0;
+      recent.forEach(e => {
+        sum += (MOODS[e.mood]?.score || 3);
+        (e.activities || []).forEach(a => { actCounts[a] = (actCounts[a] || 0) + 1; });
+      });
+      const avg = (sum / recent.length).toFixed(1);
+      const topActs = Object.entries(actCounts).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([id]) => ACTIVITIES.find(a => a.id === id)?.label || id);
+
+      return {
+        emotionSummary: `최근 7일간 총 ${recent.length}개의 기록을 남겼으며, 평균 감정 점수는 5점 만점에 ${avg}점입니다.`,
+        keywords: topActs.length ? topActs : ['꾸준한 기록', '일상 회고'],
+        highlights: `바쁜 일상 속에서도 ${recent.length}번이나 자신의 하루를 기록으로 남긴 점이 돋보입니다.`,
+        nextWeekSuggestion: '기분이 좋았던 날의 활동 패턴을 다음 주 일정에도 한두 번 더 배치해 보세요.',
+      };
+    }
+
+    // =========================================================================
+    // 8. 탭 전환
+    // =========================================================================
+    function toggleHomeSearch() {
+      if (state.currentTab !== 'home') {
+        state.showSearchBar = true;
+        switchTab('home');
+      } else {
+        state.showSearchBar = !state.showSearchBar;
+        if (!state.showSearchBar) state.searchQuery = '';
+        switchTab('home');
+      }
+      if (state.showSearchBar) {
+        setTimeout(() => {
+          const el = document.getElementById('home-search-input');
+          if (el) el.focus();
+        }, 40);
+      }
+    }
+
+    function switchTab(tab) {
+      state.currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      const titles = {
+        home: '나의 일기장',
+        calendar: '캘린더',
+        stats: '통계 · 리포트',
+        settings: '설정',
+      };
+      document.getElementById('header-title').textContent = titles[tab] || '나의 일기장';
+
+      const main = document.getElementById('main-content');
+      main.scrollTop = 0;
+      if (tab === 'home') renderHomeView(main);
+      else if (tab === 'calendar') renderCalendarView(main);
+      else if (tab === 'stats') renderStatsView(main);
+      else if (tab === 'settings') renderSettingsView(main);
+    }
+
+    // =========================================================================
+    // 9. [홈] 뷰 (설명 문구 없이, 날짜 스탬프 + 기분 컬러 도트 포인트)
+    // =========================================================================
+    function renderHomeView(container) {
+      const [ty, tm, td] = getTodayStr().split('-');
+      const otd = getSortedEntries().filter(e => {
+        const [ey, em, ed] = e.date.split('-');
+        return ey !== ty && em === tm && ed === td;
+      });
+
+      const otdHtml = otd.length ? `
+        <section class="otd-card">
+          <div class="flex items-center justify-between">
+            <span style="font-size:12px; font-weight:800; color:var(--accent-text); letter-spacing:-0.01em;">과거의 오늘</span>
+            <span style="font-size:11px; font-weight:700; color:var(--text-subtle);">${tm}.${td}</span>
+          </div>
+          ${otd.map(e => {
+            const yrs = Number(ty) - Number(e.date.split('-')[0]);
+            const mood = MOODS[e.mood] || MOODS.good;
+            return `
+              <div class="otd-row" onclick="openDetailModal('${e.id}')">
+                <span class="year-badge">${yrs}년 전</span>
+                <div class="flex-1 truncate" style="font-size:13px; font-weight:600; color:var(--text);">${escapeHtml(e.title || '빠른 기록')}</div>
+                <span class="mood-dot" style="background:${mood.color};"></span>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      ` : '';
+
+      const filtered = filterEntries();
+
+      container.innerHTML = `
+        ${state.showSearchBar ? `
+          <div style="margin-bottom:12px;">
+            <input id="home-search-input" type="text" value="${escapeHtml(state.searchQuery)}" oninput="onSearchInput(this.value)" placeholder="검색..." />
+          </div>
+        ` : ''}
+        ${otdHtml}
+        <div class="chip-row">
+          <button class="chip ${state.moodFilter === 'all' ? 'active' : ''}" onclick="setMoodFilter('all')">전체</button>
+          ${Object.entries(MOODS).map(([k, m]) => `
+            <button class="chip ${state.moodFilter === k ? 'active' : ''}" onclick="setMoodFilter('${k}')">
+              <span class="mood-dot" style="background:${state.moodFilter === k ? 'var(--accent-on)' : m.color}; box-shadow:none;"></span>
+              <span>${m.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="home-entry-list">
+          ${filtered.length ? filtered.map(createEntryCardHtml).join('') : `
+            <div class="card text-center" style="padding:38px 16px;">
+              <div style="font-size:14px; font-weight:700; color:var(--text-muted);">기록이 없습니다</div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function filterEntries() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return getSortedEntries().filter(e => {
+        const mOk = state.moodFilter === 'all' || e.mood === state.moodFilter;
+        const qOk = !q ||
+          (e.title || '').toLowerCase().includes(q) ||
+          (e.content || '').toLowerCase().includes(q) ||
+          (e.activities || []).some(id => (ACTIVITIES.find(a => a.id === id)?.label || '').includes(q));
+        return mOk && qOk;
+      });
+    }
+
+    function onSearchInput(val) {
+      state.searchQuery = val;
+      const el = document.getElementById('home-entry-list');
+      if (!el) return;
+      const list = filterEntries();
+      el.innerHTML = list.length ? list.map(createEntryCardHtml).join('') : `<div class="card text-center" style="padding:26px; color:var(--text-muted); font-size:13px;">검색 결과 없음</div>`;
+    }
+
+    function setMoodFilter(m) { state.moodFilter = m; switchTab('home'); }
+
+    function createEntryCardHtml(e) {
+      const d = formatDisplayDate(e.date);
+      const mood = MOODS[e.mood] || MOODS.good;
+      const wStr = e.weather ? `${e.weather.emoji}${e.weather.temp !== '' && e.weather.temp !== null && e.weather.temp !== undefined ? ` ${e.weather.temp}°` : ''}` : '';
+      const acts = (e.activities || []).slice(0, 4).map(id => {
+        const a = ACTIVITIES.find(x => x.id === id);
+        return a ? `<span class="act-tag">${a.emoji} ${a.label}</span>` : '';
+      }).join('');
+      const photos = (e.photos || []).slice(0, 3);
+
+      return `
+        <article class="entry-card" onclick="openDetailModal('${e.id}')">
+          <div class="flex gap-3">
+            <!-- 에디토리얼 날짜 스탬프 -->
+            <div class="date-stamp">
+              <span class="day-num">${d.dayPad}</span>
+              <span class="mon-wd">${d.monEn}·${d.wdEn}</span>
+            </div>
+
+            <div class="flex-1">
+              <div class="flex items-center justify-between" style="margin-bottom:5px;">
+                <span class="mood-pill">
+                  <span class="mood-dot" style="background:${mood.color};"></span>
+                  <span>${mood.label}</span>
+                </span>
+                ${wStr ? `<span style="font-size:11px; color:var(--text-subtle); font-weight:600;">${wStr}</span>` : ''}
+              </div>
+
+              <div class="truncate" style="font-size:15px; font-weight:700; letter-spacing:-0.015em; color:var(--text);">
+                ${escapeHtml(e.title || '빠른 기록')}
+              </div>
+              ${e.content ? `<p class="entry-snippet">${escapeHtml(e.content)}</p>` : ''}
+
+              ${photos.length ? `
+                <div class="thumb-strip">
+                  ${photos.map(src => `<img src="${src}" alt="사진" />`).join('')}
+                </div>
+              ` : ''}
+
+              ${acts ? `<div class="flex gap-1" style="flex-wrap:wrap; margin-top:9px;">${acts}</div>` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 10. [캘린더] 뷰
+    // =========================================================================
+    function renderCalendarView(container) {
+      const y = state.calYear, m = state.calMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const todayStr = getTodayStr();
+
+      const map = {};
+      state.entries.forEach(e => {
+        if (!map[e.date]) map[e.date] = [];
+        map[e.date].push(e);
+      });
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += `<div></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const list = map[dStr] || [];
+        const isSel = state.selectedDate === dStr;
+        const isToday = dStr === todayStr;
+        const topMood = list.length ? (MOODS[list[0].mood] || MOODS.good) : null;
+        const dotColor = topMood ? (isSel ? 'var(--accent-on)' : topMood.color) : 'transparent';
+        cells += `
+          <button class="cal-cell ${isSel ? 'selected' : isToday ? 'today' : ''}" onclick="selectCalDate('${dStr}')">
+            <span>${day}</span>
+            <span class="cal-dot" style="background:${dotColor};"></span>
+          </button>
+        `;
+      }
+
+      const selList = getSortedEntries(map[state.selectedDate] || []);
+      const selInfo = formatDisplayDate(state.selectedDate);
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="flex items-center justify-between" style="margin-bottom:14px;">
+            <button class="icon-btn" onclick="changeCalMonth(-1)">◀</button>
+            <div class="flex items-center gap-2">
+              <strong style="font-size:15px;">${y}년 ${m + 1}월</strong>
+              <button class="btn btn-soft btn-sm" onclick="goCalToday()">오늘</button>
+            </div>
+            <button class="icon-btn" onclick="changeCalMonth(1)">▶</button>
+          </div>
+          <div class="cal-grid">
+            ${WEEKDAYS.map(w => `<div class="cal-weekday">${w}</div>`).join('')}
+            ${cells}
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between" style="margin:4px 2px 10px;">
+          <strong style="font-size:12px; color:var(--text-muted);">${selInfo.full}</strong>
+          <span style="font-size:11px; color:var(--accent-text); font-weight:700;">${selList.length}건</span>
+        </div>
+
+        ${selList.length ? selList.map(createEntryCardHtml).join('') : `
+          <div class="card text-center" style="border-style:dashed; padding:26px;">
+            <button class="btn btn-primary btn-sm" onclick="openWriteModal('${state.selectedDate}')">+ 이 날짜로 기록하기</button>
+          </div>
+        `}
+      `;
+    }
+
+    function changeCalMonth(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      else if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      switchTab('calendar');
+    }
+    function goCalToday() {
+      const n = new Date();
+      state.calYear = n.getFullYear(); state.calMonth = n.getMonth();
+      state.selectedDate = getTodayStr();
+      switchTab('calendar');
+    }
+    function selectCalDate(dStr) { state.selectedDate = dStr; switchTab('calendar'); }
+
+    // =========================================================================
+    // 11. [글쓰기 / 수정 모달]
+    // =========================================================================
+    function openWriteModal(presetDate = null, editEntry = null) {
+      if (editEntry) {
+        state.editingId = editEntry.id;
+        state.draftDate = editEntry.date;
+        state.draftTime = editEntry.time || getCurrentTimeStr();
+        state.draftMood = editEntry.mood;
+        state.draftActivities = [...(editEntry.activities || [])];
+        state.draftWeather = editEntry.weather ? { ...editEntry.weather } : { id: 'sunny', label: '맑음', emoji: '☀️', temp: '' };
+        state.draftWeatherLoading = false;
+        state.draftTitle = editEntry.title || '';
+        state.draftContent = editEntry.content || '';
+        state.draftPhotos = [...(editEntry.photos || [])];
+      } else {
+        state.editingId = null;
+        state.draftDate = presetDate || getTodayStr();
+        state.draftTime = getCurrentTimeStr();
+        state.draftMood = 'good';
+        state.draftActivities = [];
+        state.draftWeather = { id: 'sunny', label: '맑음', emoji: '☀️', temp: '' };
+        state.draftWeatherLoading = true;
+        state.draftTitle = '';
+        state.draftContent = '';
+        state.draftPhotos = [];
+        state.promptPeriod = new Date().getHours() < 14 ? 'morning' : 'evening';
+        state.promptIdx = Math.floor(Math.random() * PROMPTS[state.promptPeriod].length);
+        fetchAutoWeather();
+      }
+      document.getElementById('write-modal-title').textContent = state.editingId ? '일기 수정' : '오늘의 기록';
+      renderWriteModalBody();
+      document.getElementById('write-modal').classList.remove('hidden');
+    }
+
+    function closeWriteModal() { document.getElementById('write-modal').classList.add('hidden'); }
+
+    function fetchAutoWeather() {
+      try {
+        if (!navigator.geolocation) { state.draftWeatherLoading = false; renderWriteModalBody(); return; }
+        navigator.geolocation.getCurrentPosition(
+          async (pos) => {
+            try {
+              const { latitude, longitude } = pos.coords;
+              const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+              const data = await res.json();
+              const cw = data.current_weather;
+              if (cw) {
+                const c = cw.weathercode;
+                let w = WEATHERS[0];
+                if (c >= 1 && c <= 2) w = WEATHERS[1];
+                else if (c === 3 || (c >= 45 && c <= 48)) w = WEATHERS[2];
+                else if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) w = WEATHERS[3];
+                else if ((c >= 71 && c <= 86)) w = WEATHERS[4];
+                state.draftWeather = { ...w, temp: Math.round(cw.temperature) };
+              }
+            } catch (e) {}
+            state.draftWeatherLoading = false;
+            if (!document.getElementById('write-modal').classList.contains('hidden')) renderWriteModalBody();
+          },
+          () => {
+            state.draftWeatherLoading = false;
+            if (!document.getElementById('write-modal').classList.contains('hidden')) renderWriteModalBody();
+          },
+          { timeout: 4500 }
+        );
+      } catch (e) { state.draftWeatherLoading = false; }
+    }
+
+    function renderWriteModalBody() {
+      const body = document.getElementById('write-modal-body');
+      const promptList = PROMPTS[state.promptPeriod];
+      const currentPrompt = promptList[state.promptIdx % promptList.length];
+
+      body.innerHTML = `
+        <form onsubmit="handleSaveEntry(event)">
+          <!-- 아침/저녁 맞춤형 질문 -->
+          <div class="card" style="border-left:4px solid var(--accent); background:var(--accent-tint);">
+            <div class="flex items-center justify-between" style="margin-bottom:8px;">
+              <div class="flex gap-1">
+                <button type="button" class="btn btn-sm ${state.promptPeriod === 'morning' ? 'btn-primary' : 'btn-neutral'}" onclick="switchPromptPeriod('morning')">아침</button>
+                <button type="button" class="btn btn-sm ${state.promptPeriod === 'evening' ? 'btn-primary' : 'btn-neutral'}" onclick="switchPromptPeriod('evening')">저녁</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-neutral" onclick="nextPrompt()">다른 질문 ↻</button>
+            </div>
+            <p style="margin:0 0 10px; font-size:13px; color:var(--text); line-height:1.6;">"${escapeHtml(currentPrompt)}"</p>
+            <button type="button" class="btn btn-sm btn-outline" onclick="applyPromptToDraft()">+ 본문에 넣기</button>
+          </div>
+
+          <!-- 날짜 & 날씨 -->
+          <div class="card">
+            <div class="grid-2" style="margin-bottom:12px;">
+              <input type="date" value="${state.draftDate}" onchange="state.draftDate = this.value" required />
+              <input type="time" value="${state.draftTime}" onchange="state.draftTime = this.value" />
+            </div>
+            <div class="flex items-center justify-between" style="margin-bottom:8px;">
+              <span class="section-label" style="margin:0;">날씨 ${state.draftWeatherLoading ? '(조회 중...)' : ''}</span>
+              <div class="flex items-center gap-1" style="width:92px;">
+                <input type="number" value="${state.draftWeather.temp}" oninput="state.draftWeather.temp = this.value" placeholder="기온" style="padding:5px 8px; font-size:12px;" />
+                <span style="font-size:12px; color:var(--text-muted);">°C</span>
+              </div>
+            </div>
+            <div class="grid-3">
+              ${WEATHERS.map(w => `
+                <button type="button" class="pick-btn ${state.draftWeather.id === w.id ? 'active' : ''}" onclick="selectWeather('${w.id}')" style="flex-direction:row; justify-content:center; padding:7px;">
+                  <span>${w.emoji}</span>
+                  <span style="font-size:11px;">${w.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 5단계 기분 -->
+          <div class="card">
+            <span class="section-label">기분</span>
+            <div class="grid-5">
+              ${Object.entries(MOODS).map(([k, m]) => `
+                <button type="button" class="pick-btn ${state.draftMood === k ? 'active' : ''}" onclick="selectMood('${k}')">
+                  <span class="mood-dot" style="width:12px; height:12px; background:${m.color};"></span>
+                  <span style="font-size:11px;">${m.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 12개 활동 -->
+          <div class="card">
+            <span class="section-label">활동</span>
+            <div class="grid-4">
+              ${ACTIVITIES.map(a => `
+                <button type="button" class="pick-btn ${state.draftActivities.includes(a.id) ? 'active' : ''}" onclick="toggleActivity('${a.id}')">
+                  <span style="font-size:15px;">${a.emoji}</span>
+                  <span style="font-size:10px;">${a.label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 제목 & 본문 -->
+          <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" value="${escapeHtml(state.draftTitle)}" oninput="state.draftTitle = this.value" placeholder="제목 (선택)" />
+            <textarea id="draft-content-ta" rows="6" oninput="state.draftContent = this.value" placeholder="내용을 입력하세요 (기분·활동만 저장 가능)">${escapeHtml(state.draftContent)}</textarea>
+          </div>
+
+          <!-- 사진 첨부 -->
+          <div class="card">
+            <div class="flex items-center justify-between" style="margin-bottom:8px;">
+              <span class="section-label" style="margin:0;">사진 (${state.draftPhotos.length}/5)</span>
+              ${state.draftPhotos.length < 5 ? `
+                <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                  + 사진 추가
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handlePhotosUpload(event)" />
+                </label>
+              ` : ''}
+            </div>
+            ${state.draftPhotos.length ? `
+              <div class="grid-3">
+                ${state.draftPhotos.map((src, idx) => `
+                  <div style="position:relative;">
+                    <img src="${src}" style="width:100%; height:74px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                    <button type="button" onclick="removeDraftPhoto(${idx})" style="position:absolute; top:4px; right:4px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(0,0,0,0.68); color:#fff; font-size:10px; cursor:pointer;">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn btn-neutral" onclick="closeWriteModal()">취소</button>
+            <button type="submit" class="btn btn-primary">${state.editingId ? '수정 완료' : '저장하기'}</button>
+          </div>
+        </form>
+      `;
+    }
+
+    function switchPromptPeriod(p) { state.promptPeriod = p; state.promptIdx = 0; renderWriteModalBody(); }
+    function nextPrompt() { state.promptIdx++; renderWriteModalBody(); }
+    function applyPromptToDraft() {
+      const q = PROMPTS[state.promptPeriod][state.promptIdx % PROMPTS[state.promptPeriod].length];
+      state.draftContent = state.draftContent ? `${state.draftContent}\n\nQ. ${q}\n` : `Q. ${q}\n`;
+      renderWriteModalBody();
+      const ta = document.getElementById('draft-content-ta');
+      if (ta) ta.focus();
+    }
+    function selectWeather(id) {
+      const w = WEATHERS.find(x => x.id === id);
+      if (w) state.draftWeather = { ...w, temp: state.draftWeather.temp };
+      renderWriteModalBody();
+    }
+    function selectMood(m) { state.draftMood = m; renderWriteModalBody(); }
+    function toggleActivity(id) {
+      state.draftActivities = state.draftActivities.includes(id)
+        ? state.draftActivities.filter(x => x !== id)
+        : [...state.draftActivities, id];
+      renderWriteModalBody();
+    }
+    function removeDraftPhoto(idx) { state.draftPhotos.splice(idx, 1); renderWriteModalBody(); }
+
+    function handlePhotosUpload(event) {
+      const files = Array.from(event.target.files).slice(0, 5 - state.draftPhotos.length);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const MAX_W = 1200;
+            let w = img.width, h = img.height;
+            if (w > MAX_W) { h = Math.round((h * MAX_W) / w); w = MAX_W; }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            state.draftPhotos.push(c.toDataURL('image/jpeg', 0.8));
+            renderWriteModalBody();
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    async function handleSaveEntry(event) {
+      event.preventDefault();
+      const now = Date.now();
+      const wasEditing = Boolean(state.editingId);
+      const old = wasEditing ? state.entries.find(e => e.id === state.editingId) : null;
+      const entry = {
+        ...(old || {}),
+        id: wasEditing ? old.id : ('e-' + now + '-' + Math.random().toString(36).slice(2, 6)),
+        date: state.draftDate,
+        time: state.draftTime,
+        mood: state.draftMood,
+        activities: [...state.draftActivities],
+        weather: { ...state.draftWeather },
+        title: state.draftTitle.trim(),
+        content: state.draftContent.trim(),
+        photos: [...state.draftPhotos],
+        aiFollowUp: old ? old.aiFollowUp : null,
+        reflection: old ? (old.reflection || '') : '',
+        createdAt: old ? old.createdAt : now,
+        updatedAt: now,
+      };
+
+      try {
+        await db.put('entries', entry);
+        await loadAllData();
+        closeWriteModal();
+        switchTab(state.currentTab);
+        showToast(wasEditing ? '수정되었습니다' : '저장되었습니다');
+        if (!wasEditing) openDetailModal(entry.id);
+      } catch (err) {
+        showToast('저장 중 오류가 발생했습니다');
+      }
+    }
+
+    // =========================================================================
+    // 12. [상세 보기 모달] + 라이트박스 + AI 꼬리 질문
+    // =========================================================================
+    function openLightbox(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox-modal').classList.add('hidden');
+      document.getElementById('lightbox-img').src = '';
+    }
+
+    function openDetailModal(id) {
+      const e = state.entries.find(x => x.id === id);
+      if (!e) return;
+      const d = formatDisplayDate(e.date);
+      const mood = MOODS[e.mood] || MOODS.good;
+      const wStr = e.weather ? `${e.weather.emoji} ${e.weather.label}${e.weather.temp !== '' && e.weather.temp !== null && e.weather.temp !== undefined ? ` ${e.weather.temp}°C` : ''}` : '';
+
+      document.getElementById('detail-date-badge').textContent = `${d.full}${e.time ? ' · ' + e.time : ''}`;
+
+      const actsHtml = (e.activities || []).map(aid => {
+        const a = ACTIVITIES.find(x => x.id === aid);
+        return a ? `<span class="act-tag">${a.emoji} ${a.label}</span>` : '';
+      }).join('');
+
+      const photosHtml = (e.photos && e.photos.length) ? `
+        <div class="${e.photos.length === 1 ? '' : 'grid-2'}" style="margin:14px 0;">
+          ${e.photos.map(src => `<img src="${src}" onclick="openLightbox('${src}')" style="width:100%; max-height:220px; object-fit:cover; border-radius:10px; cursor:zoom-in; border:1px solid var(--border);" />`).join('')}
+        </div>
+      ` : '';
+
+      const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim());
+      const ai = e.aiFollowUp;
+      const aiHtml = state.aiFollowupLoading
+        ? `<div class="card text-center" style="font-size:12px; color:var(--text-muted);">꼬리 질문을 생성하고 있습니다...</div>`
+        : ai ? `
+          <div class="card" style="border-left:4px solid var(--accent); background:var(--accent-tint);">
+            <p style="margin:0 0 10px; font-size:13px; line-height:1.7; color:var(--text);">${escapeHtml(ai.empathy)}</p>
+            <div style="border-top:1px solid var(--border); padding-top:10px; margin-bottom:12px;">
+              ${(ai.questions || []).map((q, i) => `<p style="margin:5px 0; font-size:13px; font-weight:700; color:var(--accent-text);">Q${i + 1}. ${escapeHtml(q)}</p>`).join('')}
+            </div>
+            <label class="section-label">회고 답글</label>
+            <textarea id="detail-reflection-ta" rows="3" placeholder="질문에 대한 생각을 남겨보세요...">${escapeHtml(e.reflection || '')}</textarea>
+            <button class="btn btn-primary btn-sm w-full" style="margin-top:8px;" onclick="saveReflection('${e.id}')">회고 답글 저장</button>
+          </div>
+        ` : `
+          <div class="card" style="padding:14px;">
+            <p style="font-size:12px; color:var(--text-muted); margin:0;">
+              ${hasKey ? 'AI가 일기를 읽고 생각을 넓혀주는 꼬리 질문을 제안합니다.' : '설정에서 Gemini API 키를 입력하면 AI 맞춤 질문을 받을 수 있습니다. (미입력 시 로컬 회고 질문 제공)'}
+            </p>
+            ${!hasKey ? `<button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="closeDetailModal(); switchTab('settings');">설정에서 API 키 입력</button>` : ''}
+          </div>
+        `;
+
+      document.getElementById('detail-body').innerHTML = `
+        <div class="flex items-center justify-between" style="margin-bottom:10px;">
+          <span class="mood-pill">
+            <span class="mood-dot" style="background:${mood.color};"></span>
+            <span>${mood.label}</span>
+          </span>
+          ${wStr ? `<span style="font-size:12px; color:var(--text-muted);">${wStr}</span>` : ''}
+        </div>
+        <h2 style="margin:0 0 10px; font-size:19px; font-weight:800; line-height:1.4; letter-spacing:-0.02em;">${escapeHtml(e.title || '빠른 기록')}</h2>
+        ${actsHtml ? `<div class="flex gap-1" style="flex-wrap:wrap; margin-bottom:12px;">${actsHtml}</div>` : ''}
+        ${photosHtml}
+        ${e.content ? `<p style="font-size:14px; line-height:1.85; white-space:pre-wrap; margin:0 0 20px; color:var(--text);">${escapeHtml(e.content)}</p>` : ''}
+
+        <div style="border-top:1px solid var(--border); padding-top:16px;">
+          <div class="flex items-center justify-between" style="margin-bottom:10px;">
+            <strong style="font-size:13px;">AI 꼬리 질문 · 회고</strong>
+            <button class="btn btn-soft btn-sm" onclick="generateAiFollowUp('${e.id}')" ${state.aiFollowupLoading ? 'disabled' : ''}>
+              ${state.aiFollowupLoading ? '분석 중...' : (ai ? '다시 받기' : 'AI 꼬리 질문 받기')}
+            </button>
+          </div>
+          ${aiHtml}
+        </div>
+      `;
+
+      document.getElementById('detail-pdf-btn').onclick = () => printEntriesToPdf([e], `${d.full} 일기`);
+      document.getElementById('detail-edit-btn').onclick = () => { closeDetailModal(); openWriteModal(null, e); };
+      document.getElementById('detail-delete-btn').onclick = () => {
+        showConfirm({
+          title: '일기를 삭제할까요?',
+          message: '삭제된 일기와 사진은 복구할 수 없습니다.',
+          okText: '삭제',
+          onConfirm: async () => {
+            await db.delete('entries', id);
+            await loadAllData();
+            closeDetailModal();
+            switchTab(state.currentTab);
+            showToast('삭제되었습니다');
+          },
+        });
+      };
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() { document.getElementById('detail-modal').classList.add('hidden'); }
+
+    async function generateAiFollowUp(entryId) {
+      const e = state.entries.find(x => x.id === entryId);
+      if (!e || state.aiFollowupLoading) return;
+      state.aiFollowupLoading = true;
+      openDetailModal(entryId);
+
+      const mood = MOODS[e.mood]?.label || '보통';
+      const acts = (e.activities || []).map(id => ACTIVITIES.find(a => a.id === id)?.label).filter(Boolean).join(', ');
+      const prompt = `날짜:${e.date}, 기분:${mood}, 활동:${acts || '없음'}, 제목:${e.title || '없음'}, 본문:${e.content || '(없음)'}`;
+      const sys = '당신은 차분하고 사려 깊은 한국어 일기 회고 코치입니다. 일기를 읽고 진심 어린 공감(empathy)과 통찰력 있는 꼬리 질문 1~2개(questions)를 JSON으로 반환하세요.';
+      const schema = {
+        type: 'OBJECT',
+        properties: { empathy: { type: 'STRING' }, questions: { type: 'ARRAY', items: { type: 'STRING' } } },
+        required: ['empathy', 'questions']
+      };
+
+      try {
+        const res = await callGeminiJson(prompt, sys, schema);
+        e.aiFollowUp = { empathy: res.empathy, questions: (res.questions || []).slice(0, 2) };
+        showToast('AI 꼬리 질문 생성 완료');
+      } catch (err) {
+        e.aiFollowUp = buildOfflineFollowUp(e);
+        showToast('로컬 회고 질문 생성 완료');
+      } finally {
+        e.updatedAt = Date.now();
+        await db.put('entries', e);
+        state.aiFollowupLoading = false;
+        openDetailModal(entryId);
+      }
+    }
+
+    async function saveReflection(entryId) {
+      const e = state.entries.find(x => x.id === entryId);
+      const ta = document.getElementById('detail-reflection-ta');
+      if (!e || !ta) return;
+      e.reflection = ta.value.trim();
+      e.updatedAt = Date.now();
+      await db.put('entries', e);
+      showToast('회고 답글 저장 완료');
+    }
+
+    // =========================================================================
+    // 13. [통계 · 주간 리포트] 뷰
+    // =========================================================================
+    function buildMoodSvgChart(monthEntries) {
+      const sorted = [...monthEntries].sort((a, b) => a.date.localeCompare(b.date));
+      if (!sorted.length) {
+        return `<div style="height:148px; display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text-subtle);">데이터가 없습니다</div>`;
+      }
+      const accent = state.theme.accent || '#3B5B7C';
+      const W = 340, H = 152, padL = 32, padR = 14, padT = 16, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const pts = sorted.map((e, i) => {
+        const x = sorted.length === 1 ? padL + plotW / 2 : padL + (i / (sorted.length - 1)) * plotW;
+        const score = MOODS[e.mood]?.score || 3;
+        const y = padT + ((5 - score) / 4) * plotH;
+        return { x, y, day: Number(e.date.split('-')[2]), label: MOODS[e.mood]?.label || '보통' };
+      });
+
+      const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(H - padB).toFixed(1)} L${pts[0].x.toFixed(1)},${(H - padB).toFixed(1)} Z`;
+
+      const yTicks = [[5, '최고'], [3, '보통'], [1, '우울']].map(([s, lbl]) => {
+        const y = padT + ((5 - s) / 4) * plotH;
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />
+                <text x="2" y="${y + 3}" font-size="9" fill="var(--text-subtle)">${lbl}</text>`;
+      }).join('');
+
+      const xLabels = pts.filter((_, i) => i === 0 || i === pts.length - 1 || i === Math.floor(pts.length / 2))
+        .map(p => `<text x="${p.x}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--text-subtle)">${p.day}일</text>`).join('');
+
+      const dots = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="${accent}" stroke="var(--surface)" stroke-width="1.8"><title>${p.day}일 ${p.label}</title></circle>`).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:156px; display:block;">
+          <defs>
+            <linearGradient id="themeAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${accent}" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="${accent}" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+          ${yTicks}
+          ${sorted.length > 1 ? `<path d="${areaPath}" fill="url(#themeAreaGrad)" />` : ''}
+          ${sorted.length > 1 ? `<path d="${linePath}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${dots}
+          ${xLabels}
+        </svg>
+      `;
+    }
+
+    function renderStatsView(container) {
+      const y = state.statsYear, m = state.statsMonth;
+      const prefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+      const monthEntries = state.entries.filter(e => e.date.startsWith(prefix));
+
+      const dSet = new Set(state.entries.map(e => e.date));
+      let streak = 0, off = dSet.has(getTodayStr(0)) ? 0 : -1;
+      while (dSet.has(getTodayStr(off))) { streak++; off--; }
+
+      const avgScore = state.entries.length
+        ? (state.entries.reduce((s, e) => s + (MOODS[e.mood]?.score || 3), 0) / state.entries.length).toFixed(1)
+        : '0.0';
+
+      // 활동 TOP 5 바 리스트
+      const actCounts = {};
+      state.entries.forEach(e => (e.activities || []).forEach(a => { actCounts[a] = (actCounts[a] || 0) + 1; }));
+      const topActs = Object.entries(actCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxAct = topActs.length ? topActs[0][1] : 1;
+
+      const heatCells = [];
+      for (let i = 83; i >= 0; i--) {
+        const dStr = getTodayStr(-i);
+        const cnt = state.entries.filter(e => e.date === dStr).length;
+        const cls = cnt === 0 ? '' : cnt === 1 ? 'heat-1' : cnt === 2 ? 'heat-2' : cnt === 3 ? 'heat-3' : 'heat-4';
+        heatCells.push(`<div class="heat-cell ${cls}" title="${dStr}: ${cnt}건"></div>`);
+      }
+
+      const latestReport = state.reports.length ? state.reports[0] : null;
+
+      container.innerHTML = `
+        <div class="grid-3" style="margin-bottom:14px;">
+          <div class="card text-center" style="margin:0; padding:14px 8px;">
+            <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">총 기록</div>
+            <div style="font-size:20px; font-weight:800; margin-top:4px;">${state.entries.length}</div>
+          </div>
+          <div class="card text-center" style="margin:0; padding:14px 8px;">
+            <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">연속 기록</div>
+            <div style="font-size:20px; font-weight:800; color:var(--accent-text); margin-top:4px;">${streak}일</div>
+          </div>
+          <div class="card text-center" style="margin:0; padding:14px 8px;">
+            <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">평균 기분</div>
+            <div style="font-size:20px; font-weight:800; margin-top:4px;">${avgScore}</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between" style="margin-bottom:8px;">
+            <h3 class="card-title" style="margin:0;">월간 감정 추이</h3>
+            <div class="flex items-center gap-1" style="font-size:12px; font-weight:700; color:var(--text-muted);">
+              <button class="icon-btn" onclick="changeStatsMonth(-1)">◀</button>
+              <span>${y}.${String(m + 1).padStart(2, '0')}</span>
+              <button class="icon-btn" onclick="changeStatsMonth(1)">▶</button>
+            </div>
+          </div>
+          ${buildMoodSvgChart(monthEntries)}
+        </div>
+
+        <div class="card">
+          <div class="flex items-center justify-between" style="margin-bottom:8px;">
+            <h3 class="card-title" style="margin:0;">12주 습관 히트맵</h3>
+            <div class="flex items-center gap-1" style="font-size:10px; color:var(--text-subtle);">
+              <span class="heat-cell" style="width:10px; height:10px;"></span>
+              <span class="heat-cell heat-1" style="width:10px; height:10px;"></span>
+              <span class="heat-cell heat-2" style="width:10px; height:10px;"></span>
+              <span class="heat-cell heat-3" style="width:10px; height:10px;"></span>
+              <span class="heat-cell heat-4" style="width:10px; height:10px;"></span>
+            </div>
+          </div>
+          <div class="heatmap-grid">${heatCells.join('')}</div>
+        </div>
+
+        ${topActs.length ? `
+          <div class="card">
+            <h3 class="card-title">활동 TOP 5</h3>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              ${topActs.map(([id, cnt]) => {
+                const a = ACTIVITIES.find(x => x.id === id);
+                if (!a) return '';
+                const pct = Math.round((cnt / maxAct) * 100);
+                return `
+                  <div>
+                    <div class="flex items-center justify-between" style="font-size:12px;">
+                      <span style="font-weight:600;">${a.emoji} ${a.label}</span>
+                      <strong style="color:var(--accent-text);">${cnt}회</strong>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="card" style="border-left:4px solid var(--accent);">
+          <div class="flex items-center justify-between gap-2" style="margin-bottom:12px;">
+            <h3 class="card-title" style="margin:0;">AI 주간 리포트</h3>
+            <button class="btn btn-primary btn-sm" onclick="generateWeeklyReport()" ${state.aiReportLoading ? 'disabled' : ''}>
+              ${state.aiReportLoading ? '분석 중...' : '리포트 생성'}
+            </button>
+          </div>
+          ${state.aiReportLoading
+            ? `<div style="padding:16px; text-align:center; font-size:12px; color:var(--text-muted); background:var(--surface-subtle); border-radius:var(--radius-md);">최근 7일 기록을 분석 중입니다...</div>`
+            : latestReport ? `
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">${escapeHtml(latestReport.weekRange)}</div>
+                <div style="background:var(--surface-subtle); padding:12px; border-radius:var(--radius-md); font-size:13px;">
+                  <strong style="color:var(--accent-text);">감정 요약</strong><br/>${escapeHtml(latestReport.content.emotionSummary)}
+                </div>
+                <div class="flex gap-1" style="flex-wrap:wrap;">
+                  ${(latestReport.content.keywords || []).map(kw => `<span class="mood-pill" style="background:var(--accent-soft); color:var(--accent-text);">#${escapeHtml(kw)}</span>`).join('')}
+                </div>
+                <div style="background:var(--surface-subtle); padding:12px; border-radius:var(--radius-md); font-size:12px;">
+                  <strong>잘한 점</strong><br/>${escapeHtml(latestReport.content.highlights)}
+                </div>
+                <div style="background:var(--surface-subtle); padding:12px; border-radius:var(--radius-md); font-size:12px;">
+                  <strong>다음 주 제안</strong><br/>${escapeHtml(latestReport.content.nextWeekSuggestion)}
+                </div>
+              </div>
+            ` : `<p style="margin:0; font-size:12px; color:var(--text-muted);">최근 7일간의 기록을 요약하고 회고 리포트를 생성합니다.</p>`
+          }
+        </div>
+      `;
+    }
+
+    function changeStatsMonth(delta) {
+      state.statsMonth += delta;
+      if (state.statsMonth < 0) { state.statsMonth = 11; state.statsYear--; }
+      else if (state.statsMonth > 11) { state.statsMonth = 0; state.statsYear++; }
+      switchTab('stats');
+    }
+
+    async function generateWeeklyReport() {
+      if (state.aiReportLoading) return;
+      const start = getTodayStr(-7), end = getTodayStr(0);
+      const recent = state.entries.filter(e => e.date >= start);
+      if (!recent.length) { showToast('최근 7일간 기록이 없습니다'); return; }
+
+      state.aiReportLoading = true;
+      switchTab('stats');
+
+      const text = recent.map(e => `[${e.date}] 기분:${MOODS[e.mood]?.label || '보통'}, 제목:${e.title || ''}, 본문:${e.content || ''}`).join('\n');
+      const sys = '당신은 차분한 한국어 심리 회고 코치입니다. 최근 7일 일기를 분석해 emotionSummary, keywords(3~5개), highlights, nextWeekSuggestion을 JSON으로 반환하세요.';
+      const schema = {
+        type: 'OBJECT',
+        properties: {
+          emotionSummary: { type: 'STRING' },
+          keywords: { type: 'ARRAY', items: { type: 'STRING' } },
+          highlights: { type: 'STRING' },
+          nextWeekSuggestion: { type: 'STRING' }
+        },
+        required: ['emotionSummary', 'keywords', 'highlights', 'nextWeekSuggestion']
+      };
+
+      let content = null;
+      try {
+        content = await callGeminiJson(text, sys, schema);
+        showToast('AI 주간 리포트 생성 완료');
+      } catch (err) {
+        content = buildOfflineWeeklyReport(recent);
+        showToast('로컬 주간 리포트 생성 완료');
+      } finally {
+        await db.put('reports', {
+          id: 'rep-' + Date.now(),
+          weekRange: `${start} ~ ${end}`,
+          content,
+          createdAt: Date.now(),
+        });
+        await loadAllData();
+        state.aiReportLoading = false;
+        switchTab('stats');
+      }
+    }
+
+    // =========================================================================
+    // 14. [설정] 뷰 (색깔톤, 잠금 비밀번호, API 키, PDF, 백업, PWA, 초기화)
+    // =========================================================================
+    async function updateStorageEstimate() {
+      const dbBytes = new Blob([JSON.stringify(state.entries) + JSON.stringify(state.reports)]).size;
+      let usage = dbBytes, quota = 0;
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          usage = est.usage || dbBytes;
+          quota = est.quota || 0;
+        }
+      } catch (e) {}
+      state.storageUsage = { usage, quota, dbBytes };
+      const box = document.getElementById('storage-stats-box');
+      if (box) box.innerHTML = buildStorageStatsHtml();
+    }
+
+    function buildStorageStatsHtml() {
+      const photos = state.entries.reduce((s, e) => s + (e.photos ? e.photos.length : 0), 0);
+      const { quota, dbBytes } = state.storageUsage;
+      return `
+        <div class="grid-3 text-center" style="margin-bottom:10px;">
+          <div style="background:var(--surface-subtle); padding:10px 6px; border-radius:var(--radius-md);">
+            <div style="font-size:11px; color:var(--text-subtle);">일기</div>
+            <strong style="font-size:14px;">${state.entries.length}개</strong>
+          </div>
+          <div style="background:var(--surface-subtle); padding:10px 6px; border-radius:var(--radius-md);">
+            <div style="font-size:11px; color:var(--text-subtle);">사진</div>
+            <strong style="font-size:14px;">${photos}장</strong>
+          </div>
+          <div style="background:var(--accent-soft); padding:10px 6px; border-radius:var(--radius-md);">
+            <div style="font-size:11px; color:var(--accent-text);">사용량</div>
+            <strong style="font-size:14px; color:var(--accent-text);">${formatBytes(dbBytes)}</strong>
+          </div>
+        </div>
+        <div style="font-size:11px; color:var(--text-subtle); display:flex; justify-content:space-between;">
+          <span>저장소: <strong style="color:var(--text);">${db.backend}</strong></span>
+          <span>가용: ${quota ? formatBytes(quota) : '넉넉함'}</span>
+        </div>
+      `;
+    }
+
+    function renderSettingsView(container) {
+      const hasPin = Boolean(state.pinCode);
+      const hasKey = Boolean(state.geminiApiKey && state.geminiApiKey.trim());
+
+      container.innerHTML = `
+        <!-- 색깔톤 설정 -->
+        <div class="card">
+          <h3 class="card-title">색깔톤 설정</h3>
+          <div id="settings-theme-box">${buildThemeControlHtml()}</div>
+        </div>
+
+        <!-- 잠금 비밀번호 (PIN) -->
+        <div class="card">
+          <div class="flex items-center justify-between" style="margin-bottom:${hasPin ? '12px' : '0'};">
+            <div>
+              <h3 class="card-title" style="margin:0;">잠금 비밀번호 (PIN)</h3>
+              <div style="font-size:11px; color:var(--text-subtle); margin-top:2px;">${hasPin ? '4자리 비밀번호 사용 중' : '사용 안 함'}</div>
+            </div>
+            ${!hasPin ? `<button class="btn btn-primary btn-sm" onclick="openPinSetup()">설정</button>` : ''}
+          </div>
+          ${hasPin ? `
+            <div class="grid-3">
+              <button class="btn btn-primary btn-sm" onclick="openPinUnlock(true)">지금 잠금</button>
+              <button class="btn btn-neutral btn-sm" onclick="openPinSetup()">변경</button>
+              <button class="btn btn-danger btn-sm" onclick="disablePin()">해제</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Gemini API 키 -->
+        <div class="card">
+          <div class="flex items-center justify-between" style="margin-bottom:8px;">
+            <h3 class="card-title" style="margin:0;">Gemini API 키</h3>
+            <span class="mood-pill" style="background:${hasKey ? 'var(--accent-soft)' : 'var(--surface-subtle)'}; color:${hasKey ? 'var(--accent-text)' : 'var(--text-muted)'};">
+              ${hasKey ? '연결됨' : '미설정'}
+            </span>
+          </div>
+          <div class="flex gap-2" style="margin-bottom:8px;">
+            <input id="api-key-input" type="${state.showApiKey ? 'text' : 'password'}" value="${escapeHtml(state.geminiApiKey)}" placeholder="AIzaSy... 키 입력" />
+            <button class="btn btn-neutral btn-sm" style="flex-shrink:0;" onclick="toggleApiKeyVis()">${state.showApiKey ? '숨김' : '보기'}</button>
+          </div>
+          <div class="grid-3">
+            <button class="btn btn-primary btn-sm" onclick="saveApiKey()">저장</button>
+            <button class="btn btn-soft btn-sm" onclick="testApiKey()" ${state.apiTestLoading ? 'disabled' : ''}>${state.apiTestLoading ? '확인 중...' : '테스트'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteApiKey()">삭제</button>
+          </div>
+        </div>
+
+        <!-- PDF 출력 & 백업 -->
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+          <h3 class="card-title" style="margin-bottom:4px;">PDF 출력 · 데이터 백업</h3>
+          <button class="btn btn-primary w-full" onclick="printEntriesToPdf(getSortedEntries(), '나의 일기장')">PDF 책자로 출력</button>
+          <div class="grid-2">
+            <button class="btn btn-neutral btn-sm" onclick="exportJsonBackup()">JSON 백업</button>
+            <button class="btn btn-neutral btn-sm" onclick="document.getElementById('json-import-input').click()">JSON 복원</button>
+          </div>
+          <button class="btn btn-outline w-full btn-sm" onclick="exportMarkdown()">Markdown 내보내기 (.md)</button>
+        </div>
+
+        <!-- 로컬 저장소 현황 & 초기화 -->
+        <div class="card">
+          <h3 class="card-title">저장소 현황</h3>
+          <div id="storage-stats-box">${buildStorageStatsHtml()}</div>
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="btn btn-neutral btn-sm" onclick="resetToSampleData()">샘플 데이터 초기화</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAllEntries()">전체 삭제</button>
+          </div>
+        </div>
+
+        <!-- PWA 배포 도우미 -->
+        <div class="card">
+          <h3 class="card-title">PWA 앱 설치</h3>
+          ${state.deferredInstallPrompt ? `
+            <button class="btn btn-primary w-full" style="margin-bottom:10px;" onclick="triggerPwaInstall()">홈 화면에 앱으로 설치</button>
+          ` : ''}
+          <div class="grid-2">
+            <button class="btn btn-soft btn-sm" onclick="downloadManifest()">manifest.json</button>
+            <button class="btn btn-soft btn-sm" onclick="downloadSw()">sw.js</button>
+          </div>
+        </div>
+      `;
+      updateStorageEstimate();
+    }
+
+    function resetToSampleData() {
+      showConfirm({
+        title: '샘플 데이터로 초기화할까요?',
+        message: '현재 기록이 샘플 일기 데이터로 교체됩니다.',
+        okText: '초기화',
+        onConfirm: async () => {
+          await db.clearStore('entries');
+          await db.clearStore('reports');
+          await db.putMany('entries', createInitialSampleEntries());
+          await db.put('meta', { key: 'seeded', value: true });
+          await loadAllData();
+          switchTab('home');
+          showToast('샘플 데이터로 초기화되었습니다');
+        }
+      });
+    }
+
+    function deleteAllEntries() {
+      showConfirm({
+        title: '모든 일기를 삭제할까요?',
+        message: '저장된 모든 일기와 사진, 리포트가 영구 삭제됩니다.',
+        okText: '전체 삭제',
+        onConfirm: async () => {
+          await db.clearStore('entries');
+          await db.clearStore('reports');
+          await db.put('meta', { key: 'seeded', value: true });
+          await loadAllData();
+          switchTab('home');
+          showToast('모든 기록이 삭제되었습니다');
+        }
+      });
+    }
+
+    function toggleApiKeyVis() {
+      const inp = document.getElementById('api-key-input');
+      if (inp) state.geminiApiKey = inp.value;
+      state.showApiKey = !state.showApiKey;
+      switchTab('settings');
+    }
+    async function saveApiKey() {
+      const inp = document.getElementById('api-key-input');
+      state.geminiApiKey = inp ? inp.value.trim() : '';
+      await db.put('meta', { key: 'geminiApiKey', value: state.geminiApiKey });
+      switchTab('settings');
+      showToast(state.geminiApiKey ? 'API 키 저장 완료' : 'API 키가 비워졌습니다');
+    }
+    async function deleteApiKey() {
+      state.geminiApiKey = '';
+      await db.delete('meta', 'geminiApiKey');
+      switchTab('settings');
+      showToast('API 키 삭제 완료');
+    }
+    async function testApiKey() {
+      const inp = document.getElementById('api-key-input');
+      const key = inp ? inp.value.trim() : state.geminiApiKey;
+      state.geminiApiKey = key;
+      state.apiTestLoading = true;
+      switchTab('settings');
+      try {
+        await callGeminiJson('ok를 status로 반환하세요.', 'JSON으로 답하세요.', { type: 'OBJECT', properties: { status: { type: 'STRING' } }, required: ['status'] }, key);
+        if (key) await db.put('meta', { key: 'geminiApiKey', value: key });
+        showToast('Gemini API 연결 성공');
+      } catch (e) {
+        showToast('연결 실패: API 키를 확인하세요');
+      } finally {
+        state.apiTestLoading = false;
+        switchTab('settings');
+      }
+    }
+
+    // PWA 파일 다운로드 & 설치
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    function downloadManifest() {
+      const bg = BG_TONES[state.theme.bgTone] || BG_TONES.light;
+      const manifest = {
+        name: '나의 일기장',
+        short_name: '나의 일기장',
+        start_url: './index.html',
+        display: 'standalone',
+        background_color: bg.bg,
+        theme_color: state.theme.accent,
+        icons: [{
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233B5B7C'/%3E%3Cpath d='M54 52c15 0 30 5 42 13 12-8 27-13 42-13v86c-15 0-30 5-42 13-12-8-27-13-42-13V52z' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='96' y1='65' x2='96' y2='151' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
+          sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable'
+        }],
+      };
+      downloadFile('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
+      showToast('manifest.json 다운로드 완료');
+    }
+    function downloadSw() {
+      const sw = [
+        "const CACHE = 'my-local-diary-v2';",
+        "const ASSETS = ['./', './index.html', './manifest.json'];",
+        "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });",
+        "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
+        "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
+      ].join('\n');
+      downloadFile('sw.js', sw, 'application/javascript');
+      showToast('sw.js 다운로드 완료');
+    }
+    async function triggerPwaInstall() {
+      if (!state.deferredInstallPrompt) return;
+      state.deferredInstallPrompt.prompt();
+      await state.deferredInstallPrompt.userChoice;
+      state.deferredInstallPrompt = null;
+      switchTab('settings');
+    }
+
+    // PDF 책자 인쇄
+    function printEntriesToPdf(list, title) {
+      if (!list || !list.length) { showToast('출력할 일기가 없습니다'); return; }
+      const area = document.getElementById('print-area');
+      area.innerHTML = `
+        <div style="max-width:680px; margin:0 auto; padding:28px;">
+          <div style="border-bottom:2px solid #1B1F23; padding-bottom:12px; margin-bottom:22px;">
+            <h1 style="margin:0; font-size:21px;">${escapeHtml(title)}</h1>
+            <p style="margin:6px 0 0; font-size:12px; color:#5C646D;">출력일: ${getTodayStr()} · 총 ${list.length}개의 기록</p>
+          </div>
+          ${list.map(e => {
+            const d = formatDisplayDate(e.date);
+            const mood = MOODS[e.mood] || MOODS.good;
+            return `
+              <div class="print-entry">
+                <div style="display:flex; justify-content:space-between; font-size:12px; color:#5C646D; margin-bottom:4px;">
+                  <strong>${d.full} ${e.time || ''}</strong>
+                  <span>${mood.label}</span>
+                </div>
+                <h2 style="margin:4px 0 8px; font-size:16px;">${escapeHtml(e.title || '빠른 기록')}</h2>
+                ${(e.photos && e.photos.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">${e.photos.map(s => `<img src="${s}" style="max-height:160px; border-radius:6px;" />`).join('')}</div>` : ''}
+                ${e.content ? `<p style="font-size:13px; line-height:1.8; white-space:pre-wrap; margin:0;">${escapeHtml(e.content)}</p>` : ''}
+                ${e.reflection ? `<div style="margin-top:8px; padding:8px 10px; background:#F6F3EC; border-left:3px solid #3B5B7C; font-size:12px;"><strong>회고:</strong> ${escapeHtml(e.reflection)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      window.print();
+    }
+
+    // JSON 백업/복원 & Markdown
+    function exportJsonBackup() {
+      const data = { version: 2, exportedAt: getTodayStr(), entries: state.entries, reports: state.reports };
+      downloadFile(`MyLocalDiary-${getTodayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
+      showToast('JSON 백업 완료');
+    }
+    function handleJsonImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const entries = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.entries) ? parsed.entries : null);
+          const reports = Array.isArray(parsed.reports) ? parsed.reports : [];
+          if (!entries) throw new Error('Invalid');
+          showConfirm({
+            title: '백업을 복원할까요?',
+            message: `${entries.length}개의 일기를 불러와 현재 데이터를 교체합니다.`,
+            okText: '복원',
+            onConfirm: async () => {
+              await db.clearStore('entries');
+              await db.clearStore('reports');
+              if (entries.length) await db.putMany('entries', entries);
+              if (reports.length) await db.putMany('reports', reports);
+              await loadAllData();
+              switchTab('home');
+              showToast(`${entries.length}개 복원 완료`);
+            }
+          });
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아닙니다');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+    function exportMarkdown() {
+      const list = getSortedEntries();
+      if (!list.length) { showToast('내보낼 일기가 없습니다'); return; }
+      const md = list.map(e => {
+        const d = formatDisplayDate(e.date);
+        const m = MOODS[e.mood] || MOODS.good;
+        return `## ${d.full} — ${e.title || '빠른 기록'}\n- 기분: ${m.label}\n\n${e.content || ''}\n\n---`;
+      }).join('\n\n');
+      downloadFile(`나의일기장-${getTodayStr()}.md`, `# 나의 일기장\n\n${md}`, 'text/markdown;charset=utf-8');
+      showToast('Markdown 내보내기 완료');
+    }
+
+    // =========================================================================
+    // 15. 미니멀 4자리 PIN 잠금 (설명 문구 없음)
+    // =========================================================================
+    function openPinSetup() {
+      state.pinMode = 'setup';
+      state.pinInput = '';
+      document.getElementById('pin-cancel-btn').classList.remove('hidden');
+      updatePinDots();
+      document.getElementById('pin-overlay').classList.remove('hidden');
+    }
+    function openPinUnlock(allowCancel) {
+      state.pinMode = 'unlock';
+      state.pinInput = '';
+      document.getElementById('pin-cancel-btn').classList.toggle('hidden', !allowCancel);
+      updatePinDots();
+      document.getElementById('pin-overlay').classList.remove('hidden');
+    }
+    function closePinOverlay() {
+      document.getElementById('pin-overlay').classList.add('hidden');
+      state.pinInput = '';
+    }
+    async function disablePin() {
+      state.pinCode = null;
+      await db.delete('meta', 'pinCode');
+      switchTab('settings');
+      showToast('잠금 비밀번호 해제됨');
+    }
+    function handlePinKey(num) {
+      if (state.pinInput.length >= 4) return;
+      state.pinInput += num;
+      updatePinDots();
+      if (state.pinInput.length === 4) {
+        setTimeout(async () => {
+          if (state.pinMode === 'setup') {
+            state.pinCode = state.pinInput;
+            await db.put('meta', { key: 'pinCode', value: state.pinCode });
+            closePinOverlay();
+            switchTab('settings');
+            showToast('잠금 비밀번호 설정 완료');
+          } else if (state.pinInput === state.pinCode) {
+            closePinOverlay();
+          } else {
+            const dots = document.getElementById('pin-dots');
+            dots.classList.add('shake');
+            setTimeout(() => { dots.classList.remove('shake'); state.pinInput = ''; updatePinDots(); }, 320);
+          }
+        }, 120);
+      }
+    }
+    function handlePinBackspace() { state.pinInput = state.pinInput.slice(0, -1); updatePinDots(); }
+    function updatePinDots() {
+      document.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < state.pinInput.length));
+    }
+
+    // =========================================================================
+    // 16. 앱 초기화 (로그인 없이 즉시 홈으로 진입)
+    // =========================================================================
+    async function initApp() {
+      try {
+        const lsTheme = localStorage.getItem('MyLocalDiary_Theme_v2');
+        if (lsTheme) applyTheme(JSON.parse(lsTheme), false);
+        else applyTheme(state.theme, false);
+      } catch (e) { applyTheme(state.theme, false); }
+
+      try {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          state.deferredInstallPrompt = e;
+          if (state.currentTab === 'settings') switchTab('settings');
+        });
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      } catch (e) {}
+
+      try {
+        await db.init();
+
+        const savedTheme = await db.get('meta', 'theme');
+        if (savedTheme && savedTheme.value) applyTheme(savedTheme.value, false);
+
+        const savedKey = await db.get('meta', 'geminiApiKey');
+        if (savedKey && savedKey.value) state.geminiApiKey = savedKey.value;
+
+        const savedPin = await db.get('meta', 'pinCode');
+        if (savedPin && savedPin.value) state.pinCode = savedPin.value;
+
+        // 최초 실행 시 샘플 데이터 자동 시딩
+        const seeded = await db.get('meta', 'seeded');
+        const existingEntries = await db.getAll('entries');
+        if (!seeded && existingEntries.length === 0) {
+          await db.putMany('entries', createInitialSampleEntries());
+          await db.put('meta', { key: 'seeded', value: true });
+        }
+
+        await loadAllData();
+      } catch (e) {}
+
+      switchTab('home');
+      if (state.pinCode) openPinUnlock(false);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
+```

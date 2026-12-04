@@ -3,50 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#FAFAFA" />
+  <title>DIARY</title>
+  <meta name="apple-mobile-web-app-title" content="DIARY" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="나의 일기장" />
+  <meta name="theme-color" id="meta-theme-color" content="#3B5B7C" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <meta name="apple-mobile-web-app-title" content="DIARY" />
-  <title>DIARY</title>
   <style>
     :root {
-      /* 동적 테마 변수 (기본: 딥 슬레이트 블루) */
+      /* 동적 테마 변수 (기본: 슬레이트 블루 + 오프화이트 종이) */
       --accent: #3B5B7C;
       --accent-soft: rgba(59, 91, 124, 0.10);
-      --accent-tint: rgba(59, 91, 124, 0.055);
-      --accent-mid: rgba(59, 91, 124, 0.26);
-      --accent-shadow: rgba(59, 91, 124, 0.30);
+      --accent-tint: rgba(59, 91, 124, 0.05);
+      --accent-mid: rgba(59, 91, 124, 0.28);
       --accent-text: #3B5B7C;
       --accent-on: #FFFFFF;
 
-      --bg: #FAFAFA;
-      --bg-outer: #EFEFEA;
+      --bg: #F7F7F5;
+      --bg-outer: #ECECE8;
       --surface: #FFFFFF;
-      --surface-subtle: #F2F2EE;
-      --border: #E7E6E0;
-      --border-warm: #E2DFD7;
+      --surface-subtle: #F0F0EC;
+      --border: #E5E4DE;
       --text: #1B1F23;
       --text-muted: #5C646D;
       --text-subtle: #8C959F;
 
-      --danger: #C2362B;
-      --danger-soft: rgba(194, 54, 43, 0.10);
+      --danger: #B83227;
+      --danger-soft: rgba(184, 50, 39, 0.10);
 
       /* 5단계 동적 히트맵 */
-      --heat-0: #EAEAE5;
+      --heat-0: #EAEAE4;
       --heat-1: rgba(59, 91, 124, 0.22);
-      --heat-2: rgba(59, 91, 124, 0.45);
+      --heat-2: rgba(59, 91, 124, 0.46);
       --heat-3: rgba(59, 91, 124, 0.72);
       --heat-4: #3B5B7C;
 
-      --radius-lg: 16px;
-      --radius-md: 11px;
-      --radius-sm: 8px;
-      --shadow-card: 0 2px 10px rgba(20, 24, 28, 0.04), 0 1px 2px rgba(20, 24, 28, 0.03);
-      --shadow-modal: 0 18px 44px rgba(15, 20, 28, 0.16);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
     }
 
     * {
@@ -62,9 +58,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
       background: var(--bg-outer);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.75;
       -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
     body {
@@ -84,21 +80,20 @@
       flex-direction: column;
       overflow: hidden;
       border-top: 3px solid var(--accent);
-      transition: background-color 0.2s ease, border-color 0.2s ease;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
     }
 
     @media (min-width: 520px) {
       body { padding: 18px 0; }
       #app-frame {
         height: min(880px, 94dvh);
-        border-radius: 22px;
-        border: 1px solid var(--border-warm);
+        border-radius: 20px;
+        border: 1px solid var(--border);
         border-top: 3px solid var(--accent);
-        box-shadow: 0 24px 60px rgba(15, 20, 28, 0.10);
       }
     }
 
-    /* 유틸 */
+    /* 유틸리티 */
     .hidden { display: none !important; }
     .flex { display: flex; }
     .flex-col { display: flex; flex-direction: column; }
@@ -113,7 +108,7 @@
     .text-center { text-align: center; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* 상단 헤더 (설명 문구 없이 깔끔하게) */
+    /* 상단 헤더 */
     .app-header {
       flex-shrink: 0;
       padding: 15px 20px 13px;
@@ -141,8 +136,9 @@
       margin: 0;
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.02em;
       color: var(--text);
+      line-height: 1.3;
     }
 
     .icon-btn {
@@ -156,21 +152,21 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      transition: background-color 0.14s ease, color 0.14s ease;
     }
     .icon-btn:hover { background: var(--surface-subtle); color: var(--text); }
-    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:active { opacity: 0.7; }
 
     /* 메인 스크롤 영역 */
     #main-content {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 18px 98px;
+      padding: 16px 18px 96px;
       scrollbar-width: none;
     }
     #main-content::-webkit-scrollbar { display: none; }
 
-    /* 하단 네비게이션 (포인트 도트 + 촉감 있는 플로팅 FAB) */
+    /* 하단 네비게이션 */
     .bottom-nav {
       flex-shrink: 0;
       background: var(--surface);
@@ -196,7 +192,6 @@
       font-size: 10px;
       font-weight: 600;
       cursor: pointer;
-      transition: color 0.15s ease;
     }
     .nav-btn.active { color: var(--accent-text); }
     .nav-btn.active::after {
@@ -214,27 +209,24 @@
       width: 46px;
       height: 46px;
       margin: -14px auto 0;
-      border-radius: 15px;
-      border: none;
+      border-radius: 14px;
+      border: 1px solid var(--accent);
       background: var(--accent);
       color: var(--accent-on);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 6px 18px var(--accent-shadow);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.12s ease;
     }
-    .write-fab:hover { transform: translateY(-1px); }
-    .write-fab:active { transform: scale(0.93); }
+    .write-fab:active { transform: scale(0.94); }
 
-    /* 카드 & 폼 */
+    /* 카드 & 폼 (1px 헤어라인, 솔리드 플랫) */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 17px;
-      box-shadow: var(--shadow-card);
       margin-bottom: 14px;
     }
     .card-title {
@@ -243,6 +235,7 @@
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--text);
+      line-height: 1.4;
     }
     .section-label {
       display: block;
@@ -265,17 +258,17 @@
       font-size: 14px;
       color: var(--text);
       background: var(--bg);
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 10px 13px;
       outline: none;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      line-height: 1.6;
     }
     input:focus, textarea:focus, select:focus {
       background: var(--surface);
       border-color: var(--accent);
     }
-    textarea { resize: vertical; line-height: 1.75; }
+    textarea { resize: vertical; line-height: 1.8; }
 
     /* 버튼 */
     .btn {
@@ -290,9 +283,9 @@
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: opacity 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+      transition: opacity 0.14s ease, transform 0.1s ease;
     }
-    .btn:active { transform: scale(0.97); }
+    .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: var(--accent-on); }
     .btn-soft { background: var(--accent-soft); color: var(--accent-text); }
@@ -316,7 +309,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
       border-radius: 999px;
@@ -325,7 +318,6 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .chip.active {
       background: var(--accent);
@@ -333,19 +325,18 @@
       border-color: var(--accent);
     }
 
-    /* 기분 컬러 도트 */
+    /* 기분 도트 & 배지 */
     .mood-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
-      box-shadow: 0 0 0 2.5px rgba(0, 0, 0, 0.06);
     }
     .mood-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 3px 9px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
@@ -356,7 +347,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 6px;
       background: var(--surface-subtle);
       color: var(--text-muted);
@@ -364,16 +355,14 @@
       font-weight: 500;
     }
 
-    /* 과거의 오늘 (북마크 포인트 카드) */
+    /* 과거의 오늘 (솔리드 플랫 북마크 카드) */
     .otd-card {
-      position: relative;
-      background: linear-gradient(135deg, var(--accent-tint) 0%, var(--surface) 65%);
-      border: 1px solid var(--accent-mid);
-      border-left: 4px solid var(--accent);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
       border-radius: var(--radius-lg);
       padding: 14px 16px;
       margin-bottom: 16px;
-      box-shadow: var(--shadow-card);
     }
     .otd-row {
       display: flex;
@@ -388,39 +377,37 @@
       flex-shrink: 0;
       font-size: 10px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 2px 7px;
       border-radius: 6px;
       background: var(--accent);
       color: var(--accent-on);
-      letter-spacing: -0.01em;
     }
 
     /* 에디토리얼 일기 카드 + 날짜 스탬프 */
     .entry-card {
       background: var(--surface);
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 15px;
       margin-bottom: 12px;
-      box-shadow: var(--shadow-card);
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.15s ease;
+      transition: border-color 0.14s ease;
     }
     .entry-card:hover { border-color: var(--accent-mid); }
-    .entry-card:active { transform: scale(0.988); }
+    .entry-card:active { opacity: 0.9; }
 
     .date-stamp {
-      width: 50px;
+      width: 52px;
       flex-shrink: 0;
-      border-radius: 12px;
-      background: var(--accent-soft);
+      border-radius: 10px;
+      background: var(--accent-tint);
       border: 1px solid var(--accent-mid);
-      padding: 7px 4px;
+      padding: 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .date-stamp .day-num {
       font-size: 20px;
@@ -439,7 +426,7 @@
 
     .entry-snippet {
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.7;
       color: var(--text-muted);
       margin: 5px 0 0;
       display: -webkit-box;
@@ -456,7 +443,7 @@
     .thumb-strip img {
       width: 56px;
       height: 56px;
-      border-radius: 9px;
+      border-radius: 8px;
       object-fit: cover;
       border: 1px solid var(--border);
     }
@@ -492,7 +479,7 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
     .pick-btn {
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       background: var(--surface);
       border-radius: var(--radius-md);
       padding: 9px 4px;
@@ -503,7 +490,6 @@
       cursor: pointer;
       font-family: inherit;
       color: var(--text-muted);
-      transition: all 0.12s ease;
     }
     .pick-btn.active {
       border-color: var(--accent);
@@ -548,7 +534,7 @@
 
     /* 테마 프리셋 */
     .theme-preset-btn {
-      border: 1px solid var(--border-warm);
+      border: 1px solid var(--border);
       background: var(--surface);
       border-radius: var(--radius-md);
       padding: 10px;
@@ -559,18 +545,17 @@
       text-align: left;
       font-family: inherit;
       color: var(--text);
-      transition: border-color 0.15s ease;
     }
     .theme-preset-btn.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1.5px var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
     .swatch-dot {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(0, 0, 0, 0.14);
     }
 
     /* 모달 & 오버레이 */
@@ -601,19 +586,18 @@
       max-height: 92%;
       height: 92%;
       background: var(--bg);
-      border-radius: 20px 20px 0 0;
-      border: 1px solid var(--border-warm);
+      border-radius: 18px 18px 0 0;
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: var(--shadow-modal);
     }
     .modal-sheet.compact {
       height: auto;
-      max-height: 82%;
+      max-height: 84%;
     }
     @media (min-width: 520px) {
-      .modal-sheet { border-radius: 18px; }
+      .modal-sheet { border-radius: 16px; }
     }
     .modal-header {
       padding: 14px 18px;
@@ -633,10 +617,9 @@
       width: calc(100% - 40px);
       max-width: 320px;
       background: var(--surface);
-      border: 1px solid var(--border-warm);
-      border-radius: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 20px;
-      box-shadow: var(--shadow-modal);
       align-self: center;
     }
 
@@ -652,9 +635,9 @@
       justify-content: center;
       padding: 16px;
     }
-    .lightbox img { max-width: 100%; max-height: 86%; border-radius: 10px; object-fit: contain; }
+    .lightbox img { max-width: 100%; max-height: 86%; border-radius: 8px; object-fit: contain; }
 
-    /* 미니멀 PIN 잠금 화면 (설명 문구 없음) */
+    /* 미니멀 PIN 잠금 화면 */
     .pin-dots { display: flex; gap: 16px; margin: 28px 0 36px; }
     .pin-dot {
       width: 14px;
@@ -677,17 +660,15 @@
     }
     .pin-key {
       height: 58px;
-      border-radius: 14px;
-      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      border: 1px solid var(--border);
       background: var(--surface);
       font-size: 20px;
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.1s ease, background-color 0.12s ease;
     }
-    .pin-key:active { transform: scale(0.95); background: var(--surface-subtle); }
+    .pin-key:active { background: var(--surface-subtle); }
 
     /* 토스트 */
     #toast {
@@ -703,7 +684,7 @@
       border-radius: 999px;
       opacity: 0;
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       z-index: 70;
       white-space: nowrap;
       max-width: 90%;
@@ -739,11 +720,11 @@
 
   <div id="app-frame">
 
-    <!-- 1) 상단 헤더 (서브타이틀/설명 문구 없음) -->
+    <!-- 1) 상단 헤더 -->
     <header class="app-header">
       <div class="header-brand">
         <span class="brand-dot"></span>
-        <h1 id="header-title">나의 일기장</h1>
+        <h1 id="header-title">DIARY</h1>
       </div>
       <div class="flex items-center gap-1">
         <button id="header-search-btn" class="icon-btn" onclick="toggleHomeSearch()" title="검색" aria-label="검색">
@@ -860,7 +841,7 @@
     <div id="confirm-modal" class="modal-backdrop hidden" style="z-index:55; align-items:center;">
       <div class="dialog-box">
         <h3 id="confirm-title" style="margin:0 0 8px; font-size:15px;">확인</h3>
-        <p id="confirm-message" style="margin:0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.55;"></p>
+        <p id="confirm-message" style="margin:0 0 18px; font-size:13px; color:var(--text-muted); line-height:1.6;"></p>
         <div class="grid-2">
           <button id="confirm-cancel-btn" class="btn btn-neutral">취소</button>
           <button id="confirm-ok-btn" class="btn btn-primary">확인</button>
@@ -868,13 +849,13 @@
       </div>
     </div>
 
-    <!-- 9) 미니멀 4자리 PIN 잠금 오버레이 (아이콘 + 점 4개 + 키패드만, 설명 문구 없음) -->
+    <!-- 9) 미니멀 4자리 PIN 잠금 오버레이 -->
     <div id="pin-overlay" class="overlay hidden" style="z-index:50; align-items:center; justify-content:space-between;">
       <div style="width:100%; display:flex; justify-content:flex-end; min-height:32px;">
         <button id="pin-cancel-btn" class="btn btn-neutral btn-sm hidden" onclick="closePinOverlay()">취소</button>
       </div>
       <div style="display:flex; flex-direction:column; align-items:center;">
-        <div style="width:54px; height:54px; border-radius:16px; background:var(--accent-soft); border:1px solid var(--accent-mid); color:var(--accent-text); display:flex; align-items:center; justify-content:center;">
+        <div style="width:54px; height:54px; border-radius:14px; background:var(--accent-soft); border:1px solid var(--accent-mid); color:var(--accent-text); display:flex; align-items:center; justify-content:center;">
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
@@ -939,7 +920,7 @@
         day,
         dayPad: String(day).padStart(2, '0'),
         monEn: MONTHS_EN[(m || 1) - 1] || 'DEC',
-        wdEn: WEEKDAYS_EN[wdIdx] || 'FRI',
+        wdEn: WEEKDAYS_EN[wdIdx] || 'SAT',
         weekday: WEEKDAYS[wdIdx] || '',
         full: `${y}년 ${m}월 ${day}일 (${WEEKDAYS[wdIdx] || ''})`,
       };
@@ -995,64 +976,41 @@
       modal.classList.remove('hidden');
     }
 
-    function createSamplePhoto(title, subtitle, bg1, bg2, symbol) {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 640; c.height = 400;
-        const ctx = c.getContext('2d');
-        const g = ctx.createLinearGradient(0, 0, 640, 400);
-        g.addColorStop(0, bg1); g.addColorStop(1, bg2);
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 640, 400);
-        ctx.fillStyle = 'rgba(255,255,255,0.11)';
-        ctx.beginPath(); ctx.arc(520, 95, 115, 0, Math.PI * 2); ctx.fill();
-        ctx.font = '56px sans-serif';
-        ctx.fillText(symbol, 44, 112);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 28px sans-serif';
-        ctx.fillText(title, 44, 294);
-        ctx.fillStyle = 'rgba(255,255,255,0.82)';
-        ctx.font = '18px sans-serif';
-        ctx.fillText(subtitle, 44, 332);
-        return c.toDataURL('image/jpeg', 0.8);
-      } catch (e) { return ''; }
-    }
-
     // =========================================================================
     // 2. 커스텀 색깔톤 시스템 (6 프리셋 + 3 배경 톤 + 자유 피커)
     // =========================================================================
     const BG_TONES = {
-      light: {
+      white: {
         label: '퓨어 화이트',
-        bg: '#FAFAFA', bgOuter: '#EFEFEA', surface: '#FFFFFF', surfaceSubtle: '#F2F2EE',
-        border: '#E7E6E0', borderWarm: '#E2DFD7', text: '#1B1F23', textMuted: '#5C646D', textSubtle: '#8C959F', heat0: '#EAEAE5',
+        bg: '#F7F7F5', bgOuter: '#ECECE8', surface: '#FFFFFF', surfaceSubtle: '#F0F0EC',
+        border: '#E5E4DE', text: '#1B1F23', textMuted: '#5C646D', textSubtle: '#8C959F', heat0: '#EAEAE4',
       },
       warm: {
         label: '웜 페이퍼',
-        bg: '#F6F3EC', bgOuter: '#EAE4D8', surface: '#FFFDF9', surfaceSubtle: '#EFEAE0',
-        border: '#E5DEC9', borderWarm: '#DFD7C4', text: '#26211D', textMuted: '#6B6055', textSubtle: '#998E82', heat0: '#EAE4D8',
+        bg: '#F5F1E8', bgOuter: '#E9E3D6', surface: '#FFFDF8', surfaceSubtle: '#EFEAE0',
+        border: '#E2DAC8', text: '#26211D', textMuted: '#6B6055', textSubtle: '#998E82', heat0: '#E8E1D3',
       },
       dark: {
         label: '다크 모드',
         bg: '#141619', bgOuter: '#0D0F12', surface: '#1D2026', surfaceSubtle: '#262A32',
-        border: '#2D323C', borderWarm: '#313742', text: '#ECEEF1', textMuted: '#9BA2AC', textSubtle: '#6E7681', heat0: '#262A32',
+        border: '#2E333D', text: '#ECEEF1', textMuted: '#9BA2AC', textSubtle: '#6E7681', heat0: '#262A32',
       },
     };
 
     const THEME_PRESETS = [
-      { id: 'slate',      name: '딥 슬레이트 블루', accent: '#3B5B7C', bgTone: 'light' },
-      { id: 'terracotta', name: '테라코타 앰버',    accent: '#B85D3B', bgTone: 'warm'  },
-      { id: 'sage',       name: '포레스트 세이지',  accent: '#3D6B59', bgTone: 'light' },
-      { id: 'plum',       name: '플럼 버건디',      accent: '#7A3E54', bgTone: 'warm'  },
-      { id: 'indigo',     name: '미드나잇 인디고',  accent: '#3D4A8A', bgTone: 'light' },
-      { id: 'charcoal',   name: '차콜 잉크',        accent: '#2F3437', bgTone: 'light' },
+      { id: 'slate',    name: '슬레이트 블루',   accent: '#3B5B7C', bgTone: 'white' },
+      { id: 'warm',     name: '웜 페이퍼',       accent: '#8C6239', bgTone: 'warm'  },
+      { id: 'sage',     name: '포레스트 세이지', accent: '#3F624D', bgTone: 'white' },
+      { id: 'mono',     name: '모노크롬 잉크',   accent: '#222222', bgTone: 'white' },
+      { id: 'burgundy', name: '버건디 와인',     accent: '#7A2E3A', bgTone: 'warm'  },
+      { id: 'midnight', name: '미드나잇 다크',   accent: '#4A6FA5', bgTone: 'dark'  },
     ];
 
     function applyTheme(themeObj, persist = false) {
       const t = {
         presetId: themeObj.presetId || 'custom',
         accent: themeObj.accent || '#3B5B7C',
-        bgTone: BG_TONES[themeObj.bgTone] ? themeObj.bgTone : 'light',
+        bgTone: BG_TONES[themeObj.bgTone] ? themeObj.bgTone : 'white',
       };
       state.theme = t;
       const bg = BG_TONES[t.bgTone];
@@ -1061,11 +1019,10 @@
       const root = document.documentElement.style;
 
       root.setProperty('--accent', t.accent);
-      root.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.20 : 0.10})`);
-      root.setProperty('--accent-tint', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.11 : 0.055})`);
-      root.setProperty('--accent-mid', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.40 : 0.26})`);
-      root.setProperty('--accent-shadow', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.45 : 0.30})`);
-      root.setProperty('--accent-text', isDark ? `rgba(${Math.min(255, r + 65)}, ${Math.min(255, g + 65)}, ${Math.min(255, b + 65)}, 1)` : t.accent);
+      root.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.22 : 0.10})`);
+      root.setProperty('--accent-tint', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.12 : 0.05})`);
+      root.setProperty('--accent-mid', `rgba(${r}, ${g}, ${b}, ${isDark ? 0.42 : 0.28})`);
+      root.setProperty('--accent-text', isDark ? `rgba(${Math.min(255, r + 70)}, ${Math.min(255, g + 70)}, ${Math.min(255, b + 70)}, 1)` : t.accent);
       root.setProperty('--accent-on', getContrastText(t.accent));
 
       root.setProperty('--bg', bg.bg);
@@ -1073,7 +1030,6 @@
       root.setProperty('--surface', bg.surface);
       root.setProperty('--surface-subtle', bg.surfaceSubtle);
       root.setProperty('--border', bg.border);
-      root.setProperty('--border-warm', bg.borderWarm);
       root.setProperty('--text', bg.text);
       root.setProperty('--text-muted', bg.textMuted);
       root.setProperty('--text-subtle', bg.textSubtle);
@@ -1085,11 +1041,11 @@
       root.setProperty('--heat-4', t.accent);
 
       const metaColor = document.getElementById('meta-theme-color');
-      if (metaColor) metaColor.setAttribute('content', bg.bg);
+      if (metaColor) metaColor.setAttribute('content', t.accent);
 
       if (persist) {
         db.put('meta', { key: 'theme', value: t }).catch(() => {});
-        try { localStorage.setItem('MyLocalDiary_Theme_v2', JSON.stringify(t)); } catch (e) {}
+        try { localStorage.setItem('DIARY_Theme_v3', JSON.stringify(t)); } catch (e) {}
       }
     }
 
@@ -1143,7 +1099,7 @@
 
         <div>
           <span class="section-label">직접 선택</span>
-          <div class="flex items-center justify-between" style="background:var(--bg); border:1px solid var(--border-warm); border-radius:var(--radius-md); padding:8px 12px;">
+          <div class="flex items-center justify-between" style="background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-md); padding:8px 12px;">
             <div class="flex items-center gap-2">
               <input type="color" class="custom-color-input" value="${t.accent}" oninput="onCustomAccentInput(this.value)" style="width:32px; height:28px; border:none; background:none; padding:0; cursor:pointer;" />
               <span style="font-size:12px; color:var(--text-muted);">포인트 컬러</span>
@@ -1176,7 +1132,7 @@
         this.db = null;
         this.backend = 'In-Memory';
         this.mem = { entries: {}, reports: {}, meta: {} };
-        this.lsKey = 'MyLocalDiary_Store_v2';
+        this.lsKey = 'DIARY_Store_v3';
       }
 
       async init() {
@@ -1207,8 +1163,8 @@
         } catch (e) { this.db = null; }
 
         try {
-          localStorage.setItem('__mld_t__', '1');
-          localStorage.removeItem('__mld_t__');
+          localStorage.setItem('__diary_t__', '1');
+          localStorage.removeItem('__diary_t__');
           const raw = localStorage.getItem(this.lsKey);
           if (raw) this.mem = JSON.parse(raw);
           this.backend = 'LocalStorage';
@@ -1319,7 +1275,7 @@
     const db = new DiaryDB();
 
     // =========================================================================
-    // 4. 마스터 데이터 (조화로운 컬러 도트 기분 + 12개 활동)
+    // 4. 마스터 데이터
     // =========================================================================
     const MOODS = {
       great: { label: '최고', color: '#2E9E6B', score: 5 },
@@ -1372,7 +1328,7 @@
     // 5. 전역 상태
     // =========================================================================
     const state = {
-      theme: { presetId: 'slate', accent: '#3B5B7C', bgTone: 'light' },
+      theme: { presetId: 'slate', accent: '#3B5B7C', bgTone: 'white' },
       pinCode: null,
       entries: [],
       reports: [],
@@ -1396,48 +1352,36 @@
       draftTitle: '',
       draftContent: '',
       draftPhotos: [],
+      draftAiFollowUp: null,
       promptPeriod: new Date().getHours() < 14 ? 'morning' : 'evening',
       promptIdx: 0,
-      // AI, PWA, PIN
+      // AI, 저장소, PIN
       geminiApiKey: '',
       showApiKey: false,
       aiFollowupLoading: false,
+      aiDraftLoading: false,
       aiReportLoading: false,
       apiTestLoading: false,
-      deferredInstallPrompt: null,
       storageUsage: { usage: 0, quota: 0, dbBytes: 0 },
       pinMode: 'unlock',
       pinInput: '',
     };
 
     // =========================================================================
-    // 6. 최초 실행 시 샘플 데이터 자동 시딩
+    // 6. 선택적 샘플 데이터 생성 (설정에서 원할 때만 불러오기)
     // =========================================================================
-    function createInitialSampleEntries() {
+    function createSampleEntries() {
       const now = Date.now();
-      const pRun = createSamplePhoto('아침 한강 러닝 5km', '맑은 겨울 공기와 따뜻한 커피 한 잔', '#3B5B7C', '#5C7FA3', '🏃');
-      const pCook = createSamplePhoto('퇴근 후 만든 파스타', '나를 위한 조용한 저녁 식사', '#8C5E44', '#B58367', '🍳');
-      const pSnow = createSamplePhoto('2년 전 오늘, 첫눈', '포근했던 겨울 저녁의 기억', '#475569', '#64748B', '❄️');
-
       const specs = [
-        { d: 0,  t: '07:45', m: 'great', a: ['exercise', 'music', 'reading'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 4 }, title: '아침 러닝 후 마신 따뜻한 아메리카노', content: '일찍 일어나 한강 변을 5km 뛰었다. 찬 공기를 마시며 뛰고 나니 머리가 맑아지고 하루가 길어진 느낌이다.', photos: pRun ? [pRun] : [] },
-        { d: -1, t: '21:15', m: 'good',  a: ['work', 'cooking'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 6 }, title: '밀린 업무를 끝내고 직접 해 먹은 파스타', content: '오후에 집중해서 기획안을 마무리했다. 퇴근 후 직접 만든 알리오 올리오가 생각보다 담백하고 맛있었다.', photos: pCook ? [pCook] : [] },
-        { d: -2, t: '22:30', m: 'tired', a: ['work', 'rest'], w: { id: 'rain', label: '비', emoji: '🌧️', temp: 5 }, title: '회의가 연달아 이어져 체력이 바닥난 날', content: '비도 내리고 회의가 세 개나 겹쳐서 완전히 지쳤다. 무리하지 않고 일찍 쉬기로 했다.', photos: [] },
-        { d: -3, t: '20:10', m: 'okay',  a: ['walk', 'study'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 7 }, title: '점심 산책과 저녁 영어 공부', content: '평온하고 무난한 하루. 저녁에 30분 정도 영어 쉐도잉을 했다.', photos: [] },
-        { d: -4, t: '19:40', m: 'good',  a: ['exercise', 'music'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 8 }, title: '가벼운 스트레칭과 좋아하는 플레이리스트', content: '어깨가 뻐근해서 폼롤러로 20분 풀고 나니 훨씬 개운하다.', photos: [] },
-        { d: -5, t: '18:20', m: 'great', a: ['friend', 'movie', 'dining'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 9 }, title: '오랜만에 친구와 영화 보고 저녁 외식', content: '실컷 웃고 떠들었더니 쌓였던 피로가 조용히 풀렸다.', photos: [] },
-        { d: -6, t: '15:10', m: 'good',  a: ['cooking', 'rest'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 7 }, title: '여유로운 주말 점심과 낮잠', content: '따뜻한 집밥을 해 먹고 오후 내내 푹 쉬었다.', photos: [] },
-        { d: -8, t: '21:50', m: 'sad',   a: ['work', 'music'], w: { id: 'rain', label: '비', emoji: '🌧️', temp: 4 }, title: '생각이 많아져 마음이 무거웠던 저녁', content: '프로젝트 방향성 때문에 고민이 길어졌다. 창밖 빗소리를 들으며 마음을 가라앉혔다.', photos: [] },
-        { d: -10, t: '20:00', m: 'okay', a: ['reading', 'walk'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 6 }, title: '서점 들렀다가 에세이 절반 읽기', content: '조용한 창가 자리에서 집중해서 책을 읽었다.', photos: [] },
-        { d: -11, t: '19:15', m: 'good', a: ['exercise', 'cooking'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 9 }, title: '홈트 30분과 간단한 저녁', content: '몸이 가벼워지는 기분이 좋다.', photos: [] },
-        { d: -13, t: '22:10', m: 'tired', a: ['work', 'study'], w: { id: 'wind', label: '바람', emoji: '💨', temp: 5 }, title: '야근 후 짧은 복습', content: '피곤하지만 하루 10분 루틴은 지켰다.', photos: [] },
-        { d: -15, t: '17:30', m: 'great', a: ['travel', 'friend', 'dining'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 11 }, title: '근교 드라이브와 겨울 바다', content: '잠시 일상을 벗어나 바다를 보고 오니 머리가 맑아졌다.', photos: [] },
-        { d: -17, t: '21:00', m: 'good', a: ['walk', 'reading'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 8 }, title: '저녁 동네 산책', content: '선선한 바람을 맞으며 40분 걸었다.', photos: [] },
-        { d: -19, t: '20:40', m: 'okay', a: ['movie', 'rest'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 7 }, title: '집에서 잔잔한 영화 한 편', content: '아무 생각 없이 쉬고 싶었던 날.', photos: [] },
+        { d: 0,  t: '07:45', m: 'great', a: ['exercise', 'music'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 4 }, title: '아침 러닝 후 마신 따뜻한 커피', content: '찬 공기를 마시며 5km 뛰고 나니 머리가 맑아지고 하루가 길어진 느낌이다.' },
+        { d: -1, t: '21:15', m: 'good',  a: ['work', 'cooking'], w: { id: 'partly', label: '구름 조금', emoji: '⛅', temp: 6 }, title: '퇴근 후 직접 해 먹은 저녁', content: '밀린 업무를 마무리하고 집에서 담백하게 요리해 먹었다.' },
+        { d: -2, t: '22:30', m: 'tired', a: ['work', 'rest'], w: { id: 'rain', label: '비', emoji: '🌧️', temp: 5 }, title: '회의가 길어져 체력이 바닥난 날', content: '무리하지 않고 일찍 잠자리에 들기로 했다.' },
+        { d: -4, t: '20:10', m: 'okay',  a: ['reading', 'walk'], w: { id: 'cloudy', label: '흐림', emoji: '☁️', temp: 7 }, title: '조용한 산책과 독서', content: '평온하고 무난한 하루. 책 몇 챕터를 집중해서 읽었다.' },
+        { d: -6, t: '18:20', m: 'great', a: ['friend', 'dining'], w: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 9 }, title: '오랜만에 친구와 저녁 식사', content: '실컷 웃고 떠들었더니 쌓였던 피로가 풀렸다.' },
       ];
 
       const list = specs.map((s, idx) => ({
-        id: 'seed-r-' + idx,
+        id: 'sample-' + now + '-' + idx,
         date: getTodayStr(s.d),
         time: s.t,
         mood: s.m,
@@ -1445,35 +1389,27 @@
         weather: s.w,
         title: s.title,
         content: s.content,
-        photos: s.photos,
-        aiFollowUp: idx === 0 ? {
-          empathy: '추운 아침에도 5km 러닝을 완주하신 실행력이 인상적입니다. 상쾌한 시작이 하루 전체에 좋은 리듬을 만들어 주었네요.',
-          questions: [
-            '러닝 후 마신 커피와 함께 오늘 하루 동안 가장 기억하고 싶은 기분은 무엇인가요?',
-            '이 아침 루틴을 다음 주에도 이어가기 위해 미리 준비해 둘 작은 습관이 있을까요?'
-          ]
-        } : null,
-        reflection: idx === 0 ? '운동화를 현관에 미리 꺼내두면 내일 아침에도 훨씬 가볍게 나갈 수 있을 것 같다.' : '',
+        photos: [],
+        aiFollowUp: null,
+        reflection: '',
         createdAt: now + s.d * 86400000,
         updatedAt: now + s.d * 86400000,
       }));
 
-      // 과거의 오늘 (1년 전, 2년 전 — 2025-12-04, 2024-12-04)
       list.push({
-        id: 'seed-otd-1y', date: getTodayStr(0, -1), time: '21:00', mood: 'good',
-        activities: ['walk', 'reading'], weather: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 6 },
+        id: 'sample-otd-' + now,
+        date: getTodayStr(0, -1),
+        time: '21:00',
+        mood: 'good',
+        activities: ['walk', 'reading'],
+        weather: { id: 'sunny', label: '맑음', emoji: '☀️', temp: 6 },
         title: '1년 전 오늘, 새 다이어리를 꺼내며',
-        content: '거창한 목표보다 하루 3줄이라도 꾸준히 기록하는 사람이 되고 싶다고 다짐했던 날.',
-        photos: [], aiFollowUp: null, reflection: '',
-        createdAt: now - 365 * 86400000, updatedAt: now - 365 * 86400000,
-      });
-      list.push({
-        id: 'seed-otd-2y', date: getTodayStr(0, -2), time: '20:20', mood: 'great',
-        activities: ['friend', 'cooking'], weather: { id: 'snow', label: '눈', emoji: '❄️', temp: -1 },
-        title: '2년 전 오늘, 첫눈을 보며 나눈 따뜻한 저녁',
-        content: '창밖으로 함박눈이 내리는 날, 친구들을 초대해 따뜻한 전골을 끓여 먹었다. 지금 떠올려도 참 포근한 기억이다.',
-        photos: pSnow ? [pSnow] : [], aiFollowUp: null, reflection: '',
-        createdAt: now - 730 * 86400000, updatedAt: now - 730 * 86400000,
+        content: '거창한 목표보다 하루 몇 줄이라도 꾸준히 기록하는 사람이 되고 싶다고 다짐했던 날.',
+        photos: [],
+        aiFollowUp: null,
+        reflection: '',
+        createdAt: now - 365 * 86400000,
+        updatedAt: now - 365 * 86400000,
       });
 
       return list;
@@ -1515,9 +1451,9 @@
       return JSON.parse(txt);
     }
 
-    function buildOfflineFollowUp(entry) {
-      const mood = MOODS[entry.mood] || MOODS.good;
-      const acts = (entry.activities || []).map(id => ACTIVITIES.find(a => a.id === id)?.label).filter(Boolean);
+    function buildOfflineFollowUp(moodKey, activities) {
+      const mood = MOODS[moodKey] || MOODS.good;
+      const acts = (activities || []).map(id => ACTIVITIES.find(a => a.id === id)?.label).filter(Boolean);
       const actStr = acts.length ? `${acts.slice(0, 2).join(' · ')} 활동과 함께 ` : '';
       return {
         isLocal: true,
@@ -1575,12 +1511,12 @@
       });
 
       const titles = {
-        home: '나의 일기장',
+        home: 'DIARY',
         calendar: '캘린더',
         stats: '통계 · 리포트',
         settings: '설정',
       };
-      document.getElementById('header-title').textContent = titles[tab] || '나의 일기장';
+      document.getElementById('header-title').textContent = titles[tab] || 'DIARY';
 
       const main = document.getElementById('main-content');
       main.scrollTop = 0;
@@ -1591,7 +1527,7 @@
     }
 
     // =========================================================================
-    // 9. [홈] 뷰 (설명 문구 없이, 날짜 스탬프 + 기분 컬러 도트 포인트)
+    // 9. [홈] 뷰
     // =========================================================================
     function renderHomeView(container) {
       const [ty, tm, td] = getTodayStr().split('-');
@@ -1603,7 +1539,7 @@
       const otdHtml = otd.length ? `
         <section class="otd-card">
           <div class="flex items-center justify-between">
-            <span style="font-size:12px; font-weight:800; color:var(--accent-text); letter-spacing:-0.01em;">과거의 오늘</span>
+            <span style="font-size:12px; font-weight:800; color:var(--accent-text);">과거의 오늘</span>
             <span style="font-size:11px; font-weight:700; color:var(--text-subtle);">${tm}.${td}</span>
           </div>
           ${otd.map(e => {
@@ -1633,15 +1569,15 @@
           <button class="chip ${state.moodFilter === 'all' ? 'active' : ''}" onclick="setMoodFilter('all')">전체</button>
           ${Object.entries(MOODS).map(([k, m]) => `
             <button class="chip ${state.moodFilter === k ? 'active' : ''}" onclick="setMoodFilter('${k}')">
-              <span class="mood-dot" style="background:${state.moodFilter === k ? 'var(--accent-on)' : m.color}; box-shadow:none;"></span>
+              <span class="mood-dot" style="background:${state.moodFilter === k ? 'var(--accent-on)' : m.color};"></span>
               <span>${m.label}</span>
             </button>
           `).join('')}
         </div>
         <div id="home-entry-list">
           ${filtered.length ? filtered.map(createEntryCardHtml).join('') : `
-            <div class="card text-center" style="padding:38px 16px;">
-              <div style="font-size:14px; font-weight:700; color:var(--text-muted);">기록이 없습니다</div>
+            <div class="card text-center" style="padding:44px 16px;">
+              <button class="btn btn-primary btn-sm" onclick="openWriteModal()">+ 첫 일기 쓰기</button>
             </div>
           `}
         </div>
@@ -1683,12 +1619,10 @@
       return `
         <article class="entry-card" onclick="openDetailModal('${e.id}')">
           <div class="flex gap-3">
-            <!-- 에디토리얼 날짜 스탬프 -->
             <div class="date-stamp">
               <span class="day-num">${d.dayPad}</span>
               <span class="mon-wd">${d.monEn}·${d.wdEn}</span>
             </div>
-
             <div class="flex-1">
               <div class="flex items-center justify-between" style="margin-bottom:5px;">
                 <span class="mood-pill">
@@ -1697,18 +1631,15 @@
                 </span>
                 ${wStr ? `<span style="font-size:11px; color:var(--text-subtle); font-weight:600;">${wStr}</span>` : ''}
               </div>
-
-              <div class="truncate" style="font-size:15px; font-weight:700; letter-spacing:-0.015em; color:var(--text);">
+              <div class="truncate" style="font-size:15px; font-weight:700; letter-spacing:-0.015em; color:var(--text); line-height:1.45;">
                 ${escapeHtml(e.title || '빠른 기록')}
               </div>
               ${e.content ? `<p class="entry-snippet">${escapeHtml(e.content)}</p>` : ''}
-
               ${photos.length ? `
                 <div class="thumb-strip">
                   ${photos.map(src => `<img src="${src}" alt="사진" />`).join('')}
                 </div>
               ` : ''}
-
               ${acts ? `<div class="flex gap-1" style="flex-wrap:wrap; margin-top:9px;">${acts}</div>` : ''}
             </div>
           </div>
@@ -1809,6 +1740,7 @@
         state.draftTitle = editEntry.title || '';
         state.draftContent = editEntry.content || '';
         state.draftPhotos = [...(editEntry.photos || [])];
+        state.draftAiFollowUp = editEntry.aiFollowUp || null;
       } else {
         state.editingId = null;
         state.draftDate = presetDate || getTodayStr();
@@ -1820,6 +1752,7 @@
         state.draftTitle = '';
         state.draftContent = '';
         state.draftPhotos = [];
+        state.draftAiFollowUp = null;
         state.promptPeriod = new Date().getHours() < 14 ? 'morning' : 'evening';
         state.promptIdx = Math.floor(Math.random() * PROMPTS[state.promptPeriod].length);
         fetchAutoWeather();
@@ -1871,7 +1804,7 @@
       body.innerHTML = `
         <form onsubmit="handleSaveEntry(event)">
           <!-- 아침/저녁 맞춤형 질문 -->
-          <div class="card" style="border-left:4px solid var(--accent); background:var(--accent-tint);">
+          <div class="card" style="border-left:3px solid var(--accent); background:var(--accent-tint);">
             <div class="flex items-center justify-between" style="margin-bottom:8px;">
               <div class="flex gap-1">
                 <button type="button" class="btn btn-sm ${state.promptPeriod === 'morning' ? 'btn-primary' : 'btn-neutral'}" onclick="switchPromptPeriod('morning')">아침</button>
@@ -1879,7 +1812,7 @@
               </div>
               <button type="button" class="btn btn-sm btn-neutral" onclick="nextPrompt()">다른 질문 ↻</button>
             </div>
-            <p style="margin:0 0 10px; font-size:13px; color:var(--text); line-height:1.6;">"${escapeHtml(currentPrompt)}"</p>
+            <p style="margin:0 0 10px; font-size:13px; color:var(--text); line-height:1.7;">"${escapeHtml(currentPrompt)}"</p>
             <button type="button" class="btn btn-sm btn-outline" onclick="applyPromptToDraft()">+ 본문에 넣기</button>
           </div>
 
@@ -1932,10 +1865,27 @@
             </div>
           </div>
 
-          <!-- 제목 & 본문 -->
+          <!-- 제목 & 본문 + AI 꼬리 질문 -->
           <div class="card" style="display:flex; flex-direction:column; gap:10px;">
             <input type="text" value="${escapeHtml(state.draftTitle)}" oninput="state.draftTitle = this.value" placeholder="제목 (선택)" />
             <textarea id="draft-content-ta" rows="6" oninput="state.draftContent = this.value" placeholder="내용을 입력하세요 (기분·활동만 저장 가능)">${escapeHtml(state.draftContent)}</textarea>
+            <div class="flex items-center justify-between">
+              <span style="font-size:11px; color:var(--text-subtle);">작성 중 생각을 더 넓혀보세요</span>
+              <button type="button" class="btn btn-soft btn-sm" onclick="generateDraftAiFollowUp()" ${state.aiDraftLoading ? 'disabled' : ''}>
+                ${state.aiDraftLoading ? '질문 생성 중...' : 'AI 꼬리 질문'}
+              </button>
+            </div>
+            ${state.draftAiFollowUp ? `
+              <div style="background:var(--accent-tint); border-left:3px solid var(--accent); padding:10px 12px; border-radius:var(--radius-sm); font-size:12px;">
+                <p style="margin:0 0 6px; color:var(--text);">${escapeHtml(state.draftAiFollowUp.empathy)}</p>
+                ${(state.draftAiFollowUp.questions || []).map((q, i) => `
+                  <div class="flex items-center justify-between gap-2" style="margin-top:4px;">
+                    <span style="color:var(--accent-text); font-weight:700;">Q${i + 1}. ${escapeHtml(q)}</span>
+                    <button type="button" class="btn btn-neutral btn-sm" style="padding:3px 7px; font-size:10px; flex-shrink:0;" onclick="insertDraftAiQuestion(${i})">삽입</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
 
           <!-- 사진 첨부 -->
@@ -1992,6 +1942,43 @@
     }
     function removeDraftPhoto(idx) { state.draftPhotos.splice(idx, 1); renderWriteModalBody(); }
 
+    async function generateDraftAiFollowUp() {
+      if (state.aiDraftLoading) return;
+      state.aiDraftLoading = true;
+      renderWriteModalBody();
+
+      const mood = MOODS[state.draftMood]?.label || '보통';
+      const acts = state.draftActivities.map(id => ACTIVITIES.find(a => a.id === id)?.label).filter(Boolean).join(', ');
+      const prompt = `날짜:${state.draftDate}, 기분:${mood}, 활동:${acts || '없음'}, 제목:${state.draftTitle || '없음'}, 본문:${state.draftContent || '(없음)'}`;
+      const sys = '당신은 차분하고 사려 깊은 한국어 일기 회고 코치입니다. 일기를 읽고 진심 어린 공감(empathy)과 통찰력 있는 꼬리 질문 1~2개(questions)를 JSON으로 반환하세요.';
+      const schema = {
+        type: 'OBJECT',
+        properties: { empathy: { type: 'STRING' }, questions: { type: 'ARRAY', items: { type: 'STRING' } } },
+        required: ['empathy', 'questions']
+      };
+
+      try {
+        const res = await callGeminiJson(prompt, sys, schema);
+        state.draftAiFollowUp = { empathy: res.empathy, questions: (res.questions || []).slice(0, 2) };
+        showToast('AI 꼬리 질문 생성 완료');
+      } catch (err) {
+        state.draftAiFollowUp = buildOfflineFollowUp(state.draftMood, state.draftActivities);
+        showToast('로컬 회고 질문 생성 완료');
+      } finally {
+        state.aiDraftLoading = false;
+        renderWriteModalBody();
+      }
+    }
+
+    function insertDraftAiQuestion(idx) {
+      const q = state.draftAiFollowUp?.questions?.[idx];
+      if (!q) return;
+      state.draftContent = state.draftContent ? `${state.draftContent}\n\nQ. ${q}\n` : `Q. ${q}\n`;
+      renderWriteModalBody();
+      const ta = document.getElementById('draft-content-ta');
+      if (ta) ta.focus();
+    }
+
     function handlePhotosUpload(event) {
       const files = Array.from(event.target.files).slice(0, 5 - state.draftPhotos.length);
       files.forEach(file => {
@@ -2031,7 +2018,7 @@
         title: state.draftTitle.trim(),
         content: state.draftContent.trim(),
         photos: [...state.draftPhotos],
-        aiFollowUp: old ? old.aiFollowUp : null,
+        aiFollowUp: state.draftAiFollowUp || (old ? old.aiFollowUp : null),
         reflection: old ? (old.reflection || '') : '',
         createdAt: old ? old.createdAt : now,
         updatedAt: now,
@@ -2086,8 +2073,8 @@
       const aiHtml = state.aiFollowupLoading
         ? `<div class="card text-center" style="font-size:12px; color:var(--text-muted);">꼬리 질문을 생성하고 있습니다...</div>`
         : ai ? `
-          <div class="card" style="border-left:4px solid var(--accent); background:var(--accent-tint);">
-            <p style="margin:0 0 10px; font-size:13px; line-height:1.7; color:var(--text);">${escapeHtml(ai.empathy)}</p>
+          <div class="card" style="border-left:3px solid var(--accent); background:var(--accent-tint);">
+            <p style="margin:0 0 10px; font-size:13px; line-height:1.75; color:var(--text);">${escapeHtml(ai.empathy)}</p>
             <div style="border-top:1px solid var(--border); padding-top:10px; margin-bottom:12px;">
               ${(ai.questions || []).map((q, i) => `<p style="margin:5px 0; font-size:13px; font-weight:700; color:var(--accent-text);">Q${i + 1}. ${escapeHtml(q)}</p>`).join('')}
             </div>
@@ -2112,7 +2099,7 @@
           </span>
           ${wStr ? `<span style="font-size:12px; color:var(--text-muted);">${wStr}</span>` : ''}
         </div>
-        <h2 style="margin:0 0 10px; font-size:19px; font-weight:800; line-height:1.4; letter-spacing:-0.02em;">${escapeHtml(e.title || '빠른 기록')}</h2>
+        <h2 style="margin:0 0 10px; font-size:19px; font-weight:800; line-height:1.45; letter-spacing:-0.02em;">${escapeHtml(e.title || '빠른 기록')}</h2>
         ${actsHtml ? `<div class="flex gap-1" style="flex-wrap:wrap; margin-bottom:12px;">${actsHtml}</div>` : ''}
         ${photosHtml}
         ${e.content ? `<p style="font-size:14px; line-height:1.85; white-space:pre-wrap; margin:0 0 20px; color:var(--text);">${escapeHtml(e.content)}</p>` : ''}
@@ -2171,7 +2158,7 @@
         e.aiFollowUp = { empathy: res.empathy, questions: (res.questions || []).slice(0, 2) };
         showToast('AI 꼬리 질문 생성 완료');
       } catch (err) {
-        e.aiFollowUp = buildOfflineFollowUp(e);
+        e.aiFollowUp = buildOfflineFollowUp(e.mood, e.activities);
         showToast('로컬 회고 질문 생성 완료');
       } finally {
         e.updatedAt = Date.now();
@@ -2192,7 +2179,7 @@
     }
 
     // =========================================================================
-    // 13. [통계 · 주간 리포트] 뷰
+    // 13. [통계 · 주간 리포트] 뷰 (플랫 SVG 차트 + 12주 히트맵)
     // =========================================================================
     function buildMoodSvgChart(monthEntries) {
       const sorted = [...monthEntries].sort((a, b) => a.date.localeCompare(b.date));
@@ -2210,7 +2197,6 @@
       });
 
       const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-      const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(H - padB).toFixed(1)} L${pts[0].x.toFixed(1)},${(H - padB).toFixed(1)} Z`;
 
       const yTicks = [[5, '최고'], [3, '보통'], [1, '우울']].map(([s, lbl]) => {
         const y = padT + ((5 - s) / 4) * plotH;
@@ -2225,15 +2211,8 @@
 
       return `
         <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:156px; display:block;">
-          <defs>
-            <linearGradient id="themeAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="${accent}" stop-opacity="0.24"/>
-              <stop offset="100%" stop-color="${accent}" stop-opacity="0.01"/>
-            </linearGradient>
-          </defs>
           ${yTicks}
-          ${sorted.length > 1 ? `<path d="${areaPath}" fill="url(#themeAreaGrad)" />` : ''}
-          ${sorted.length > 1 ? `<path d="${linePath}" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${sorted.length > 1 ? `<path d="${linePath}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
           ${dots}
           ${xLabels}
         </svg>
@@ -2253,7 +2232,6 @@
         ? (state.entries.reduce((s, e) => s + (MOODS[e.mood]?.score || 3), 0) / state.entries.length).toFixed(1)
         : '0.0';
 
-      // 활동 TOP 5 바 리스트
       const actCounts = {};
       state.entries.forEach(e => (e.activities || []).forEach(a => { actCounts[a] = (actCounts[a] || 0) + 1; }));
       const topActs = Object.entries(actCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -2273,15 +2251,15 @@
         <div class="grid-3" style="margin-bottom:14px;">
           <div class="card text-center" style="margin:0; padding:14px 8px;">
             <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">총 기록</div>
-            <div style="font-size:20px; font-weight:800; margin-top:4px;">${state.entries.length}</div>
+            <div style="font-size:20px; font-weight:800; margin-top:4px; line-height:1.2;">${state.entries.length}</div>
           </div>
           <div class="card text-center" style="margin:0; padding:14px 8px;">
             <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">연속 기록</div>
-            <div style="font-size:20px; font-weight:800; color:var(--accent-text); margin-top:4px;">${streak}일</div>
+            <div style="font-size:20px; font-weight:800; color:var(--accent-text); margin-top:4px; line-height:1.2;">${streak}일</div>
           </div>
           <div class="card text-center" style="margin:0; padding:14px 8px;">
             <div style="font-size:11px; color:var(--text-subtle); font-weight:600;">평균 기분</div>
-            <div style="font-size:20px; font-weight:800; margin-top:4px;">${avgScore}</div>
+            <div style="font-size:20px; font-weight:800; margin-top:4px; line-height:1.2;">${avgScore}</div>
           </div>
         </div>
 
@@ -2333,7 +2311,7 @@
           </div>
         ` : ''}
 
-        <div class="card" style="border-left:4px solid var(--accent);">
+        <div class="card" style="border-left:3px solid var(--accent);">
           <div class="flex items-center justify-between gap-2" style="margin-bottom:12px;">
             <h3 class="card-title" style="margin:0;">AI 주간 리포트</h3>
             <button class="btn btn-primary btn-sm" onclick="generateWeeklyReport()" ${state.aiReportLoading ? 'disabled' : ''}>
@@ -2414,7 +2392,7 @@
     }
 
     // =========================================================================
-    // 14. [설정] 뷰 (색깔톤, 잠금 비밀번호, API 키, PDF, 백업, PWA, 초기화)
+    // 14. [설정] 뷰
     // =========================================================================
     async function updateStorageEstimate() {
       const dbBytes = new Blob([JSON.stringify(state.entries) + JSON.stringify(state.reports)]).size;
@@ -2499,7 +2477,7 @@
           </div>
           <div class="grid-3">
             <button class="btn btn-primary btn-sm" onclick="saveApiKey()">저장</button>
-            <button class="btn btn-soft btn-sm" onclick="testApiKey()" ${state.apiTestLoading ? 'disabled' : ''}>${state.apiTestLoading ? '확인 중...' : '테스트'}</button>
+            <button class="btn btn-soft btn-sm" onclick="testApiKey()" ${state.apiTestLoading ? 'disabled' : ''}>${state.apiTestLoading ? '확인 중...' : '연결 테스트'}</button>
             <button class="btn btn-danger btn-sm" onclick="deleteApiKey()">삭제</button>
           </div>
         </div>
@@ -2507,7 +2485,7 @@
         <!-- PDF 출력 & 백업 -->
         <div class="card" style="display:flex; flex-direction:column; gap:8px;">
           <h3 class="card-title" style="margin-bottom:4px;">PDF 출력 · 데이터 백업</h3>
-          <button class="btn btn-primary w-full" onclick="printEntriesToPdf(getSortedEntries(), '나의 일기장')">PDF 책자로 출력</button>
+          <button class="btn btn-primary w-full" onclick="printEntriesToPdf(getSortedEntries(), 'DIARY')">PDF 책자로 출력</button>
           <div class="grid-2">
             <button class="btn btn-neutral btn-sm" onclick="exportJsonBackup()">JSON 백업</button>
             <button class="btn btn-neutral btn-sm" onclick="document.getElementById('json-import-input').click()">JSON 복원</button>
@@ -2520,55 +2498,39 @@
           <h3 class="card-title">저장소 현황</h3>
           <div id="storage-stats-box">${buildStorageStatsHtml()}</div>
           <div class="grid-2" style="margin-top:12px;">
-            <button class="btn btn-neutral btn-sm" onclick="resetToSampleData()">샘플 데이터 초기화</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteAllEntries()">전체 삭제</button>
-          </div>
-        </div>
-
-        <!-- PWA 배포 도우미 -->
-        <div class="card">
-          <h3 class="card-title">PWA 앱 설치</h3>
-          ${state.deferredInstallPrompt ? `
-            <button class="btn btn-primary w-full" style="margin-bottom:10px;" onclick="triggerPwaInstall()">홈 화면에 앱으로 설치</button>
-          ` : ''}
-          <div class="grid-2">
-            <button class="btn btn-soft btn-sm" onclick="downloadManifest()">manifest.json</button>
-            <button class="btn btn-soft btn-sm" onclick="downloadSw()">sw.js</button>
+            <button class="btn btn-neutral btn-sm" onclick="loadSampleData()">샘플 일기 불러오기</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteAllEntries()">전체 데이터 초기화</button>
           </div>
         </div>
       `;
       updateStorageEstimate();
     }
 
-    function resetToSampleData() {
+    function loadSampleData() {
       showConfirm({
-        title: '샘플 데이터로 초기화할까요?',
-        message: '현재 기록이 샘플 일기 데이터로 교체됩니다.',
-        okText: '초기화',
+        title: '샘플 일기를 불러올까요?',
+        message: '기존 기록에 샘플 일기 6개가 추가됩니다.',
+        okText: '불러오기',
         onConfirm: async () => {
-          await db.clearStore('entries');
-          await db.clearStore('reports');
-          await db.putMany('entries', createInitialSampleEntries());
-          await db.put('meta', { key: 'seeded', value: true });
+          await db.putMany('entries', createSampleEntries());
           await loadAllData();
           switchTab('home');
-          showToast('샘플 데이터로 초기화되었습니다');
+          showToast('샘플 일기를 불러왔습니다');
         }
       });
     }
 
     function deleteAllEntries() {
       showConfirm({
-        title: '모든 일기를 삭제할까요?',
+        title: '전체 데이터를 초기화할까요?',
         message: '저장된 모든 일기와 사진, 리포트가 영구 삭제됩니다.',
-        okText: '전체 삭제',
+        okText: '초기화',
         onConfirm: async () => {
           await db.clearStore('entries');
           await db.clearStore('reports');
-          await db.put('meta', { key: 'seeded', value: true });
           await loadAllData();
           switchTab('home');
-          showToast('모든 기록이 삭제되었습니다');
+          showToast('모든 기록이 초기화되었습니다');
         }
       });
     }
@@ -2610,7 +2572,7 @@
       }
     }
 
-    // PWA 파일 다운로드 & 설치
+    // 파일 다운로드
     function downloadFile(name, content, type) {
       const blob = new Blob([content], { type });
       const url = URL.createObjectURL(blob);
@@ -2618,41 +2580,6 @@
       a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    }
-    function downloadManifest() {
-      const bg = BG_TONES[state.theme.bgTone] || BG_TONES.light;
-      const manifest = {
-        name: '나의 일기장',
-        short_name: '나의 일기장',
-        start_url: './index.html',
-        display: 'standalone',
-        background_color: bg.bg,
-        theme_color: state.theme.accent,
-        icons: [{
-          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%233B5B7C'/%3E%3Cpath d='M54 52c15 0 30 5 42 13 12-8 27-13 42-13v86c-15 0-30 5-42 13-12-8-27-13-42-13V52z' fill='none' stroke='%23FFFFFF' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='96' y1='65' x2='96' y2='151' stroke='%23FFFFFF' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E",
-          sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable'
-        }],
-      };
-      downloadFile('manifest.json', JSON.stringify(manifest, null, 2), 'application/manifest+json');
-      showToast('manifest.json 다운로드 완료');
-    }
-    function downloadSw() {
-      const sw = [
-        "const CACHE = 'my-local-diary-v2';",
-        "const ASSETS = ['./', './index.html', './manifest.json'];",
-        "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });",
-        "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
-        "self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
-      ].join('\n');
-      downloadFile('sw.js', sw, 'application/javascript');
-      showToast('sw.js 다운로드 완료');
-    }
-    async function triggerPwaInstall() {
-      if (!state.deferredInstallPrompt) return;
-      state.deferredInstallPrompt.prompt();
-      await state.deferredInstallPrompt.userChoice;
-      state.deferredInstallPrompt = null;
-      switchTab('settings');
     }
 
     // PDF 책자 인쇄
@@ -2677,7 +2604,7 @@
                 <h2 style="margin:4px 0 8px; font-size:16px;">${escapeHtml(e.title || '빠른 기록')}</h2>
                 ${(e.photos && e.photos.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">${e.photos.map(s => `<img src="${s}" style="max-height:160px; border-radius:6px;" />`).join('')}</div>` : ''}
                 ${e.content ? `<p style="font-size:13px; line-height:1.8; white-space:pre-wrap; margin:0;">${escapeHtml(e.content)}</p>` : ''}
-                ${e.reflection ? `<div style="margin-top:8px; padding:8px 10px; background:#F6F3EC; border-left:3px solid #3B5B7C; font-size:12px;"><strong>회고:</strong> ${escapeHtml(e.reflection)}</div>` : ''}
+                ${e.reflection ? `<div style="margin-top:8px; padding:8px 10px; background:#F5F1E8; border-left:3px solid #3B5B7C; font-size:12px;"><strong>회고:</strong> ${escapeHtml(e.reflection)}</div>` : ''}
               </div>
             `;
           }).join('')}
@@ -2688,8 +2615,8 @@
 
     // JSON 백업/복원 & Markdown
     function exportJsonBackup() {
-      const data = { version: 2, exportedAt: getTodayStr(), entries: state.entries, reports: state.reports };
-      downloadFile(`MyLocalDiary-${getTodayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
+      const data = { version: 3, exportedAt: getTodayStr(), entries: state.entries, reports: state.reports };
+      downloadFile(`DIARY-${getTodayStr()}.json`, JSON.stringify(data, null, 2), 'application/json');
       showToast('JSON 백업 완료');
     }
     function handleJsonImport(event) {
@@ -2731,12 +2658,12 @@
         const m = MOODS[e.mood] || MOODS.good;
         return `## ${d.full} — ${e.title || '빠른 기록'}\n- 기분: ${m.label}\n\n${e.content || ''}\n\n---`;
       }).join('\n\n');
-      downloadFile(`나의일기장-${getTodayStr()}.md`, `# 나의 일기장\n\n${md}`, 'text/markdown;charset=utf-8');
+      downloadFile(`DIARY-${getTodayStr()}.md`, `# DIARY\n\n${md}`, 'text/markdown;charset=utf-8');
       showToast('Markdown 내보내기 완료');
     }
 
     // =========================================================================
-    // 15. 미니멀 4자리 PIN 잠금 (설명 문구 없음)
+    // 15. 미니멀 4자리 PIN 잠금
     // =========================================================================
     function openPinSetup() {
       state.pinMode = 'setup';
@@ -2790,25 +2717,14 @@
     }
 
     // =========================================================================
-    // 16. 앱 초기화 (로그인 없이 즉시 홈으로 진입)
+    // 16. 앱 초기화 (빈 상태로 바로 시작)
     // =========================================================================
     async function initApp() {
       try {
-        const lsTheme = localStorage.getItem('MyLocalDiary_Theme_v2');
+        const lsTheme = localStorage.getItem('DIARY_Theme_v3');
         if (lsTheme) applyTheme(JSON.parse(lsTheme), false);
         else applyTheme(state.theme, false);
       } catch (e) { applyTheme(state.theme, false); }
-
-      try {
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          state.deferredInstallPrompt = e;
-          if (state.currentTab === 'settings') switchTab('settings');
-        });
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        }
-      } catch (e) {}
 
       try {
         await db.init();
@@ -2821,14 +2737,6 @@
 
         const savedPin = await db.get('meta', 'pinCode');
         if (savedPin && savedPin.value) state.pinCode = savedPin.value;
-
-        // 최초 실행 시 샘플 데이터 자동 시딩
-        const seeded = await db.get('meta', 'seeded');
-        const existingEntries = await db.getAll('entries');
-        if (!seeded && existingEntries.length === 0) {
-          await db.putMany('entries', createInitialSampleEntries());
-          await db.put('meta', { key: 'seeded', value: true });
-        }
 
         await loadAllData();
       } catch (e) {}
